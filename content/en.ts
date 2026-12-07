@@ -1,0 +1,218 @@
+import type { Copy } from "@/content/types";
+
+export const en: Copy = {
+  meta: {
+    title: "Indigo — Moving forward with indigo",
+    description:
+      "Indigo is a branding agency. Logo and collateral, content and brand marketing, visual design and copywriting, campaigns, print, social design, packaging, and event visuals, as one offer.",
+  },
+  nav: {
+    work: "Work",
+    about: "About",
+    contact: "Contact",
+    menu: "Menu",
+    close: "Close",
+    skip: "Skip to content",
+  },
+  cta: {
+    start: "Start a project",
+    seeWork: "See the work",
+  },
+  hero: {
+    eyebrow: "Branding agency",
+    slogan: "Moving forward with indigo",
+    line: "When the logo, the words, the pack, and the posts disagree, the next person stops. Indigo makes them move together.",
+  },
+  services: {
+    heading: "Where it breaks",
+    intro:
+      "Nine services, one offer. Each line is a problem the next person already has.",
+    items: [
+      {
+        title: "Logo and brand collateral",
+        line: "The card, the deck, and the site look like three companies. Logo design and the collateral put one brand in their hands.",
+      },
+      {
+        title: "Content marketing",
+        line: "You publish, and the reader still cannot tell what to do next.",
+      },
+      {
+        title: "Brand marketing",
+        line: "The market knows the category. It does not know why you are the one to choose.",
+      },
+      {
+        title: "Visual design and copywriting",
+        line: "The picture says one thing and the sentence says another, so they trust neither.",
+      },
+      {
+        title: "Social media campaigns",
+        line: "A single post fades. The people who can hire you need the same promise more than once.",
+      },
+      {
+        title: "Printing design",
+        line: "It looks finished on a screen and fails on paper, so the piece you paid for never gets used.",
+      },
+      {
+        title: "Social media design",
+        line: "The feed is the first meeting, and the artwork does not look like a brand they would trust.",
+      },
+      {
+        title: "Packaging design",
+        line: "The product is good. On the shelf it disappears, because the pack does not say what it is.",
+      },
+      {
+        title: "Event visual design",
+        line: "In the room they decide in a glance. If the wall and the handout disagree, they leave unsure.",
+      },
+    ],
+  },
+  homeWork: {
+    heading: "Selected work",
+    intro: "Three problems a client could not leave in the market.",
+    all: "All the work",
+  },
+  steps: {
+    heading: "How a project moves",
+    items: [
+      {
+        title: "Name the reader",
+        line: "We start from who needs to understand you, and what they cannot see yet.",
+      },
+      {
+        title: "Build one system",
+        line: "Logo, words, pack, print, and posts are designed as one offer.",
+      },
+      {
+        title: "Send it out",
+        line: "You leave with files you can run, and a way to keep the next piece the same.",
+      },
+    ],
+  },
+  close: {
+    heading: "If they cannot tell what you do, that is the brief.",
+    line: "Tell us who needs to understand you.",
+  },
+  work: {
+    heading: "Work",
+    intro:
+      "Each study is a problem a client could not leave in the market. There are no filters.",
+  },
+  about: {
+    title: "About",
+    lead: "Moving forward with indigo means the brand does not stop at the logo.",
+    body: [
+      "Indigo is a branding agency for founders and brand leads whose message is getting lost between the logo, the words, the pack, and the feed.",
+      "The offer is logo and brand collateral, content marketing, brand marketing, visual design and copywriting, social media campaigns, printing design, social media design, packaging design, and event visual design. They are one system.",
+      "New projects are open. Bring the person you need to reach, and the moment they stop understanding you.",
+    ],
+    open: "New projects are open.",
+  },
+  contact: {
+    title: "Start a project",
+    line: "Say who needs to understand you, and what they cannot see yet.",
+    name: "Name",
+    email: "Email",
+    need: "What do they need to understand?",
+    timing: "When do you need to move?",
+    nameHint: "Your name",
+    emailHint: "you@company.com",
+    needHint: "Who they are, and the moment they get lost",
+    timingHint: "This month, or a date",
+    send: "Start a project",
+    sending: "Sending",
+    successTitle: "Noted on this page.",
+    successLine:
+      "This form confirms here. It does not send email yet. Until a studio address is set, write to hello@indigo.example.",
+    error: "That did not go through. Try again.",
+    invalidName: "Add your name.",
+    invalidEmail: "Enter an email you check.",
+    invalidNeed: "Say what they need to understand.",
+    invalidTiming: "Say when you need to move.",
+    emailNote:
+      "Write to hello@indigo.example until a studio address is set. This form confirms on screen. It does not send mail yet.",
+  },
+  caseStudy: {
+    situation: "Situation",
+    decision: "Decision",
+    change: "What changed",
+    sample: "Sample study. Replace it when the real project is ready.",
+    back: "All the work",
+  },
+  footer: {
+    sample: "The studies on this site are samples, ready to be replaced.",
+  },
+  studies: [
+    {
+      slug: "three-marks",
+      name: "Three Marks",
+      service: "Logo and brand collateral",
+      problem: "The brand looked like three companies.",
+      featured: true,
+      cover: "marks",
+      situation:
+        "A founder had a logo, a deck, and a site that did not share a single decision. Clients asked which company they were hiring.",
+      decision:
+        "Indigo rebuilt the logo and the collateral from one rule: every piece names the same offer in the same voice. Logo design was the mark. The collateral carried it.",
+      change:
+        "The next proposal used one mark, one palette, and one sentence. The founder stopped explaining the logo before the work.",
+    },
+    {
+      slug: "unnamed-product",
+      name: "Unnamed Product",
+      service: "Content marketing, brand marketing",
+      problem: "People could not explain what the product did.",
+      featured: true,
+      cover: "sentence",
+      situation:
+        "The team had features and no sentence a buyer could repeat. Content went out and came back as questions the site should already have answered.",
+      decision:
+        "Brand marketing named the buyer and the job. Content marketing answered that job in a sequence, not a pile of posts.",
+      change:
+        "Sales started from a sentence the buyer already understood. The calendar followed that sentence instead of the week's idea.",
+    },
+    {
+      slug: "two-languages",
+      name: "Two Languages",
+      service:
+        "Social media campaigns, social media design, visual design and copywriting",
+      problem: "The posts and the artwork had to run in English and Myanmar.",
+      featured: true,
+      cover: "posts",
+      situation:
+        "A launch needed both languages. The English post was a translation pasted over a picture that did not fit the Myanmar line.",
+      decision:
+        "Visual design and copywriting were written together in each language. Social design set the frame. The campaign ran the same promise, not the same crop.",
+      change:
+        "Both feeds looked like one brand. People replied in the language they read, to the same offer.",
+    },
+    {
+      slug: "on-the-shelf",
+      name: "On the Shelf",
+      service: "Packaging design",
+      problem: "The product disappeared beside louder packs.",
+      featured: false,
+      cover: "pack",
+      situation:
+        "A good product sat in a category where every pack shouted. Shoppers could not tell what was inside in the time they give a shelf.",
+      decision:
+        "Packaging design led with the one fact a shopper needs, and let the brand mark do the rest.",
+      change:
+        "The pack was identifiable at arm's length. The team stopped adding stickers to explain it.",
+    },
+    {
+      slug: "across-the-room",
+      name: "Across the Room",
+      service: "Event visual design, printing design",
+      problem:
+        "The launch had to be readable from the back of the room, and the print had to match.",
+      featured: false,
+      cover: "room",
+      situation:
+        "Stage, wall, and handout were designed by different people. From the seats, the name was a blur, and the brochure used another type.",
+      decision:
+        "Event visuals were drawn for the distance people actually stand. Printing design used the same type, the same crop, and files a printer can run.",
+      change:
+        "Guests could name the brand before they reached the table. The printed piece matched the wall they had just seen.",
+    },
+  ],
+};
