@@ -11,13 +11,13 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: Copy }) {
           <p className="mt-2 max-w-md text-sm text-foreground/70">{copy.hero.slogan}</p>
         </div>
         <nav className="flex gap-5 text-sm" aria-label="Footer">
-          <Link href={`/${locale}/work`} className="hover:text-[var(--accent)]">
+          <Link href={`/${locale}/work`} className="hover:text-foreground">
             {copy.nav.work}
           </Link>
-          <Link href={`/${locale}/about`} className="hover:text-[var(--accent)]">
+          <Link href={`/${locale}/about`} className="hover:text-foreground">
             {copy.nav.about}
           </Link>
-          <Link href={`/${locale}/contact`} className="hover:text-[var(--accent)]">
+          <Link href={`/${locale}/contact`} className="hover:text-foreground">
             {copy.nav.contact}
           </Link>
         </nav>

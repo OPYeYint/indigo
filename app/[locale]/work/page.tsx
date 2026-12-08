@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 export const instant = false;
-import { StudyList } from "@/components/study-list";
+import { WorkGallery } from "@/components/work-gallery";
+import { workPieces } from "@/lib/work-pieces";
 import { getCopy } from "@/lib/copy";
 import { isLocale } from "@/lib/locale";
 
@@ -26,13 +27,5 @@ export default async function WorkPage({
   if (!isLocale(locale)) notFound();
   const copy = getCopy(locale);
 
-  return (
-    <main className="px-5 py-16 md:px-8 md:py-24">
-      <h1 className="slogan max-w-4xl">{copy.work.heading}</h1>
-      <p className="mt-6 max-w-xl text-lg text-foreground/75">{copy.work.intro}</p>
-      <div className="mt-14">
-        <StudyList locale={locale} studies={copy.studies} />
-      </div>
-    </main>
-  );
+  return <WorkGallery locale={locale} pieces={workPieces()} copy={copy.work} />;
 }

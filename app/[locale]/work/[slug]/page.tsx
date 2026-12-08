@@ -70,7 +70,7 @@ export default async function StudyPage({
       <p className="mt-16">
         <Link
           href={`/${locale}/work`}
-          className="text-sm underline underline-offset-4 hover:text-[var(--accent)]"
+          className="text-sm underline underline-offset-4 hover:text-foreground"
         >
           {copy.caseStudy.back}
         </Link>

@@ -2,7 +2,7 @@ import type { Copy } from "@/content/types";
 
 export const en: Copy = {
   meta: {
-    title: "Indigo — Moving forward with indigo",
+    title: "Moving forward with indigo",
     description:
       "Indigo is a branding agency. Logo and collateral, content and brand marketing, visual design and copywriting, campaigns, print, social design, packaging, and event visuals, as one offer.",
   },
@@ -95,7 +95,20 @@ export const en: Copy = {
   work: {
     heading: "Work",
     intro:
-      "Each study is a problem a client could not leave in the market. There are no filters.",
+      "Each project hangs as one cover. Open it for every photo. There are no filters.",
+    gallery: "Gallery",
+    list: "List",
+    kicker: "You are walking past",
+    enter: "See every project",
+    hintWalk: "Scroll or drag to walk",
+    hintClick: "Click a project to look closer",
+    hintOpen: "Click the project to open it",
+    hintBack: "Esc or click away to step back",
+    open: "Open the project",
+    back: "Back",
+    previous: "Previous",
+    next: "Next",
+    photos: "photos",
   },
   about: {
     title: "About",

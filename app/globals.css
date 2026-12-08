@@ -50,30 +50,31 @@
 }
 
 /*
-  60 / 30 / 10. Temporary until the confirmed colors arrive.
-  Replace these four values only.
-  --neutral-canvas is 60%, the page ground.
-  --neutral-ink is 30%, text, bar, and cards.
-  --primary is the wordmark and the one statement band.
-  --accent is 10%, the button and the focus ring.
+  Confirmed palette.
+  --neutral-canvas is the page ground.
+  --neutral-ink is type, the wordmark, and the statement band.
+  --neutral-surface is cards and photo frames.
+  --primary matches the ink. The statement band uses it with white type.
+  --accent is the button and the focus ring. Button type is the ink.
 */
 :root {
-  --neutral-canvas: #f4f1eb;
-  --neutral-ink: #1c1b19;
-  --primary: #2f3a8c;
-  --accent: #e24a1b;
+  --neutral-canvas: #ffffff;
+  --neutral-ink: #2e0094;
+  --neutral-surface: #f2f2f2;
+  --primary: #2e0094;
+  --accent: #f8f234;
   --background: var(--neutral-canvas);
   --foreground: var(--neutral-ink);
-  --card: var(--neutral-canvas);
+  --card: var(--neutral-surface);
   --card-foreground: var(--neutral-ink);
-  --popover: var(--neutral-canvas);
+  --popover: var(--neutral-surface);
   --popover-foreground: var(--neutral-ink);
   --primary-foreground: var(--neutral-canvas);
   --secondary: var(--neutral-canvas);
   --secondary-foreground: var(--neutral-ink);
   --muted: color-mix(in srgb, var(--neutral-ink) 6%, var(--neutral-canvas));
   --muted-foreground: color-mix(in srgb, var(--neutral-ink) 68%, transparent);
-  --accent-foreground: var(--neutral-canvas);
+  --accent-foreground: var(--neutral-ink);
   --destructive: #8d2a1a;
   --border: color-mix(in srgb, var(--neutral-ink) 14%, transparent);
   --input: color-mix(in srgb, var(--neutral-ink) 22%, transparent);
@@ -97,16 +98,16 @@
 .dark {
   --background: var(--neutral-canvas);
   --foreground: var(--neutral-ink);
-  --card: var(--neutral-canvas);
+  --card: var(--neutral-surface);
   --card-foreground: var(--neutral-ink);
-  --popover: var(--neutral-canvas);
+  --popover: var(--neutral-surface);
   --popover-foreground: var(--neutral-ink);
   --primary-foreground: var(--neutral-canvas);
   --secondary: var(--neutral-canvas);
   --secondary-foreground: var(--neutral-ink);
   --muted: color-mix(in srgb, var(--neutral-ink) 6%, var(--neutral-canvas));
   --muted-foreground: color-mix(in srgb, var(--neutral-ink) 68%, transparent);
-  --accent-foreground: var(--neutral-canvas);
+  --accent-foreground: var(--neutral-ink);
   --border: color-mix(in srgb, var(--neutral-ink) 14%, transparent);
   --input: color-mix(in srgb, var(--neutral-ink) 22%, transparent);
   --ring: var(--accent);
@@ -205,6 +206,36 @@
     opacity: 1;
     transform: none;
   }
+}
+
+#hero {
+  background-color: var(--primary);
+  background-image:
+    radial-gradient(circle at 14% 22%, rgb(255 255 255 / 0.95) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 31% 16%, rgb(255 255 255 / 0.65) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 47% 30%, rgb(255 255 255 / 0.9) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 64% 18%, rgb(255 255 255 / 0.5) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 84% 26%, rgb(255 255 255 / 0.85) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 24% 74%, rgb(255 255 255 / 0.4) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 58% 82%, rgb(255 255 255 / 0.35) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 90% 68%, rgb(255 255 255 / 0.7) 0 1.2px, transparent 1.8px),
+    radial-gradient(70% 60% at 82% 48%, color-mix(in srgb, white 16%, transparent), transparent 62%),
+    radial-gradient(
+      130% 110% at 76% 42%,
+      color-mix(in srgb, var(--primary) 58%, white) 0%,
+      var(--primary) 42%,
+      color-mix(in srgb, var(--primary) 34%, black) 100%
+    );
+}
+
+#hero .slogan {
+  font-weight: 760;
+  color: #fff;
+  text-transform: uppercase;
+}
+
+[data-locale="my"] #hero .slogan {
+  text-transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

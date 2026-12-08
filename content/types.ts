@@ -60,6 +60,19 @@ export type Copy = {
   work: {
     heading: string;
     intro: string;
+    gallery: string;
+    list: string;
+    kicker: string;
+    enter: string;
+    hintWalk: string;
+    hintClick: string;
+    hintOpen: string;
+    hintBack: string;
+    open: string;
+    back: string;
+    previous: string;
+    next: string;
+    photos: string;
   };
   about: {
     title: string;

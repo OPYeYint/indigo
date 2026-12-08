@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 const ctaClass =
-  "press h-12 rounded-full bg-[var(--accent)] px-6 text-base text-[var(--neutral-canvas)] hover:bg-[var(--accent)] hover:brightness-110 active:scale-[0.98] focus-visible:ring-[var(--accent)]";
+  "press h-12 rounded-full bg-[var(--accent)] px-6 text-base text-[var(--neutral-ink)] hover:bg-[var(--accent)] hover:brightness-110 active:scale-[0.98] focus-visible:ring-[var(--accent)]";
 
 export function StartLink({
   href,

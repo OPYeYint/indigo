@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import type { Copy } from "@/content/types";
 import type { Locale } from "@/lib/locale";
 import { swapLocale } from "@/lib/locale";
@@ -13,20 +14,22 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const open = menuPath === pathname;
   const [solid, setSolid] = useState(false);
+  const [onDark, setOnDark] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const hero = document.getElementById("hero");
+    setOnDark(hero?.dataset.tone === "invert");
     if (!hero) {
       const onScroll = () => setSolid(window.scrollY > 8);
+      onScroll();
       window.addEventListener("scroll", onScroll, { passive: true });
       return () => window.removeEventListener("scroll", onScroll);
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      setSolid(!entry?.isIntersecting);
-    });
-    observer.observe(hero);
-    return () => observer.disconnect();
+    const onScroll = () => setSolid(hero.getBoundingClientRect().bottom <= 80);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
   useEffect(() => {
@@ -43,20 +46,31 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
     { href: `/${locale}/about`, label: copy.nav.about },
     { href: `/${locale}/contact`, label: copy.nav.contact },
   ];
+  const workRoom = pathname === `/${locale}/work`;
+  const light = onDark && !solid && !open && !workRoom;
 
   return (
     <header
       className={cn(
         "sticky top-0 z-40 transition-colors duration-300",
-        solid && "border-b border-border bg-background/92 backdrop-blur-md",
+        (solid || open || workRoom) &&
+          "border-b border-border bg-background/92 backdrop-blur-md",
       )}
     >
       <div className="flex items-center justify-between gap-4 px-5 py-4 md:px-8">
         <Link
           href={`/${locale}`}
-          className="text-lg font-medium tracking-tight text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          aria-label="Indigo"
+          className="relative block h-9 w-40 shrink-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
-          Indigo
+          <Image
+            src={light ? "/portfolio/logo-3-light.png" : "/portfolio/logo-3.png"}
+            alt=""
+            width={2000}
+            height={2000}
+            priority
+            className="absolute top-1/2 left-1/2 h-auto w-48 max-w-none -translate-x-1/2 -translate-y-1/2"
+          />
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
@@ -65,17 +79,31 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
               key={link.href}
               href={link.href}
               aria-current={pathname === link.href ? "page" : undefined}
-              className="text-sm text-foreground/80 transition-colors hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] aria-[current=page]:text-foreground"
+              className={cn(
+                "text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
+                light
+                  ? "text-white/80 hover:text-white aria-[current=page]:text-white"
+                  : "text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground",
+              )}
             >
               {link.label}
             </Link>
           ))}
-          <LanguageSwitch locale={locale} pathname={pathname} />
+          <LanguageSwitch locale={locale} pathname={pathname} light={light} />
+          <Link
+            href={`/${locale}/contact`}
+            className="inline-flex h-10 items-center rounded-full bg-[var(--accent)] px-4 text-sm text-[var(--neutral-ink)] transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          >
+            {copy.cta.start}
+          </Link>
         </nav>
 
         <button
           type="button"
-          className="press h-10 rounded-full px-3 text-sm hover:text-[var(--accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] md:hidden"
+          className={cn(
+            "press h-10 rounded-full px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] md:hidden",
+            light ? "text-white" : "hover:text-foreground",
+          )}
           aria-expanded={open}
           aria-controls="site-menu"
           onClick={() => setMenuPath(open ? null : pathname)}
@@ -85,7 +113,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
       </div>
 
       {open ? (
-        <div id="site-menu" className="border-t border-border px-5 py-4 md:hidden">
+        <div id="site-menu" className="border-t border-border bg-background px-5 py-4 text-foreground md:hidden">
           <nav className="flex flex-col gap-4" aria-label="Primary">
             {links.map((link) => (
               <Link
@@ -98,6 +126,12 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
               </Link>
             ))}
             <LanguageSwitch locale={locale} pathname={pathname} />
+            <Link
+              href={`/${locale}/contact`}
+              className="mt-2 inline-flex h-12 w-fit items-center rounded-full bg-[var(--accent)] px-6 text-base text-[var(--neutral-ink)]"
+            >
+              {copy.cta.start}
+            </Link>
           </nav>
         </div>
       ) : null}
@@ -108,9 +142,11 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
 function LanguageSwitch({
   locale,
   pathname,
+  light = false,
 }: {
   locale: Locale;
   pathname: string;
+  light?: boolean;
 }) {
   const items: { code: Locale; label: string }[] = [
     { code: "en", label: "EN" },
@@ -129,9 +165,13 @@ function LanguageSwitch({
           className={cn(
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
             item.code === "my" && "font-mm",
-            locale === item.code
-              ? "text-foreground"
-              : "text-foreground/45 hover:text-[var(--accent)]",
+            light
+              ? locale === item.code
+                ? "text-white"
+                : "text-white/50 hover:text-white"
+              : locale === item.code
+                ? "text-foreground"
+                : "text-foreground/45 hover:text-foreground",
           )}
         >
           {item.label}
