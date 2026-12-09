@@ -61,7 +61,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
         <Link
           href={`/${locale}`}
           aria-label="Indigo"
-          className="relative block h-9 w-40 shrink-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className="relative block h-9 w-40 shrink-0 overflow-hidden mix-blend-multiply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         >
           <Image
             src={light ? "/portfolio/logo-3-light.png" : "/portfolio/logo-3.png"}

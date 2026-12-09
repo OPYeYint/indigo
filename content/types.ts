@@ -35,9 +35,13 @@ export type Copy = {
     seeWork: string;
   };
   hero: {
-    eyebrow: string;
+    kicker: [string, string, string];
+    meta: [string, string];
+    rail: string;
     slogan: string;
+    lines: [string, string, string];
     line: string;
+    marks: [string, string][];
   };
   services: {
     heading: string;

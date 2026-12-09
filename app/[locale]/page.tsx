@@ -1,13 +1,25 @@
+import { ArrowRight } from "lucide-react";
+import { Archivo_Black } from "next/font/google";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 export const instant = false;
+import { HeroTitle } from "@/components/hero-title";
 import { Reveal } from "@/components/reveal";
 import { StartLink } from "@/components/start-link";
 import { StudyList } from "@/components/study-list";
-import { StudyStill } from "@/components/study-still";
 import { getCopy } from "@/lib/copy";
 import { isLocale } from "@/lib/locale";
+
+const display = Archivo_Black({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const cardInks = ["lovely", "cartoon", "classic", "cyber", "print", "pen", "editorial", "soft"] as const;
+const markInks = ["soft", "print", "cyber", "cartoon"] as const;
 
 export default async function HomePage({
   params,
@@ -18,54 +30,88 @@ export default async function HomePage({
   if (!isLocale(locale)) notFound();
   const copy = getCopy(locale);
   const featured = copy.studies.filter((study) => study.featured);
-  const lead = featured[0];
+
+  const lines =
+    locale === "en" ? copy.hero.lines.map((line) => line.toUpperCase()) : copy.hero.lines;
 
   return (
     <main>
       <section
         id="hero"
-        data-tone="invert"
-        className="relative -mt-[4.5rem] grid min-h-svh items-center gap-10 overflow-hidden px-5 pt-32 pb-16 text-primary-foreground md:grid-cols-12 md:px-8 md:pt-36"
+        className={`${display.variable} hero-poster`}
       >
-        <div className="md:col-span-7">
-          <p className="settle settle-1 text-sm text-white/70">
-            {copy.hero.eyebrow}
+        <div className="hero-z-top">
+          <p className="hero-kicker hero-note" data-ink="print">
+            {copy.hero.kicker.map((word) => (
+              <span key={word}>{word}</span>
+            ))}
           </p>
-          <h1 className="settle settle-2 slogan mt-5 max-w-4xl">{copy.hero.slogan}</h1>
-          <p className="settle settle-3 mt-6 max-w-xl text-lg leading-relaxed text-white/80 md:text-xl">
-            {copy.hero.line}
-          </p>
-          <div className="settle settle-4 mt-8 flex flex-wrap items-center gap-3">
-            <StartLink href={`/${locale}/contact`}>{copy.cta.start}</StartLink>
-            <Link
-              href={`/${locale}/work`}
-              className="inline-flex h-12 items-center rounded-full bg-white/10 px-6 text-base text-white ring-1 ring-white/30 transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-            >
+          <div className="hero-z-corner">
+            <p className="hero-kicker hero-note hero-kicker-end" data-ink="pen">
+              {copy.hero.meta.map((word) => (
+                <span key={word}>{word}</span>
+              ))}
+            </p>
+            <StartLink href={`/${locale}/work`}>
               {copy.cta.seeWork}
-            </Link>
+              <ArrowRight aria-hidden="true" />
+            </StartLink>
           </div>
         </div>
-        {lead ? (
-          <div className="settle settle-5 md:col-span-5 md:col-start-8">
-            <div className="aspect-[4/5] overflow-hidden rounded-[1.75rem] shadow-[0_30px_80px_rgb(0_0_0/0.35)]">
-              <StudyStill cover={lead.cover} title={lead.name} />
-            </div>
+
+        <div className="hero-stage">
+          <div className="hero-lockup">
+            <span className="hero-play" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="34" height="34">
+                <rect width="32" height="32" rx="8" fill="#2e0094" />
+                <path d="M12.4 9.1v13.8L23.4 16z" fill="#f8f234" />
+              </svg>
+            </span>
+            <HeroTitle lines={lines} />
+            <p className="hero-support" data-ink="lovely">
+              {copy.hero.line}
+            </p>
           </div>
-        ) : null}
+        </div>
+
+        <div className="hero-z-bottom">
+          <ul className="hero-marks">
+            {copy.hero.marks.map(([title, detail], index) => (
+              <li key={`${title}-${detail}`} className="hero-note" data-ink={markInks[index]}>
+                <span>{title}</span>
+                <span>{detail}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="hero-z-cta">
+            <StartLink href={`/${locale}/contact`}>
+              {copy.cta.start}
+              <ArrowRight aria-hidden="true" />
+            </StartLink>
+          </div>
+        </div>
       </section>
 
       <Reveal>
         <section className="px-5 py-20 md:px-8 md:py-28">
-          <h2 className="text-3xl tracking-tight md:text-5xl">{copy.services.heading}</h2>
-          <p className="mt-4 max-w-xl text-lg text-foreground/75">{copy.services.intro}</p>
+          <h2 className="text-3xl tracking-tight md:text-5xl" data-ink="editorial">
+            {copy.services.heading}
+          </h2>
+          <p className="mt-4 max-w-xl text-lg text-foreground/75" data-ink="lovely">
+            {copy.services.intro}
+          </p>
           <ol className="mt-12 grid gap-4 md:grid-cols-3">
             {copy.services.items.map((item, index) => (
               <li key={item.title} className="rounded-3xl border border-border bg-card p-6">
-                <span className="text-sm tabular-nums text-foreground/50">
+                <span className="text-sm tabular-nums text-foreground/50" data-ink="print">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-8 text-xl tracking-tight">{item.title}</h3>
-                <p className="mt-3 text-foreground/80">{item.line}</p>
+                <h3 className="mt-8 text-xl tracking-tight" data-ink={cardInks[index % cardInks.length]}>
+                  {item.title}
+                </h3>
+                <p className="mt-3 text-foreground/80" data-ink={cardInks[(index + 3) % cardInks.length]}>
+                  {item.line}
+                </p>
               </li>
             ))}
           </ol>
@@ -73,17 +119,19 @@ export default async function HomePage({
       </Reveal>
 
       <section className="bg-primary px-5 py-20 text-primary-foreground md:px-8 md:py-28">
-        <p className="slogan max-w-5xl">{copy.hero.slogan}</p>
+        <p className="slogan max-w-5xl" data-ink="print">
+          {copy.hero.slogan}
+        </p>
       </section>
 
       <Reveal>
         <section className="px-5 py-20 md:px-8 md:py-28">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-3xl tracking-tight md:text-5xl">
+              <h2 className="text-3xl tracking-tight md:text-5xl" data-ink="classic">
                 {copy.homeWork.heading}
               </h2>
-              <p className="mt-4 max-w-xl text-lg text-foreground/75">
+              <p className="mt-4 max-w-xl text-lg text-foreground/75" data-ink="pen">
                 {copy.homeWork.intro}
               </p>
             </div>
@@ -100,15 +148,21 @@ export default async function HomePage({
 
       <Reveal>
         <section className="px-5 pb-8 md:px-8">
-          <h2 className="text-3xl tracking-tight md:text-5xl">{copy.steps.heading}</h2>
+          <h2 className="text-3xl tracking-tight md:text-5xl" data-ink="cyber">
+            {copy.steps.heading}
+          </h2>
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
             {copy.steps.items.map((step, index) => (
               <li key={step.title} className="rounded-3xl border border-border bg-card p-6">
-                <p className="text-sm tabular-nums text-foreground/50">
+                <p className="text-sm tabular-nums text-foreground/50" data-ink="print">
                   {String(index + 1).padStart(2, "0")}
                 </p>
-                <h3 className="mt-6 text-2xl tracking-tight">{step.title}</h3>
-                <p className="mt-3 text-foreground/80">{step.line}</p>
+                <h3 className="mt-6 text-2xl tracking-tight" data-ink={cardInks[(index + 2) % cardInks.length]}>
+                  {step.title}
+                </h3>
+                <p className="mt-3 text-foreground/80" data-ink={cardInks[(index + 5) % cardInks.length]}>
+                  {step.line}
+                </p>
               </li>
             ))}
           </ol>
@@ -118,10 +172,12 @@ export default async function HomePage({
       <Reveal>
         <section className="px-5 py-16 md:px-8 md:py-24">
           <div className="rounded-[2rem] bg-primary px-8 py-16 text-primary-foreground md:px-14 md:py-20">
-            <h2 className="max-w-3xl text-4xl tracking-tight md:text-6xl">
+            <h2 className="max-w-3xl text-4xl tracking-tight md:text-6xl" data-ink="editorial">
               {copy.close.heading}
             </h2>
-            <p className="mt-5 max-w-xl text-lg text-primary-foreground/80">{copy.close.line}</p>
+            <p className="mt-5 max-w-xl text-lg text-primary-foreground/80" data-ink="lovely">
+              {copy.close.line}
+            </p>
             <div className="mt-8">
               <StartLink href={`/${locale}/contact`}>{copy.cta.start}</StartLink>
             </div>

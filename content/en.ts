@@ -19,9 +19,18 @@ export const en: Copy = {
     seeWork: "See the work",
   },
   hero: {
-    eyebrow: "Branding agency",
+    kicker: ["Indigo", "Branding", "Agency"],
+    meta: ["Open", "For new work"],
+    rail: "New projects open",
     slogan: "Moving forward with indigo",
+    lines: ["Moving", "Forward", "with indigo!"],
     line: "When the logo, the words, the pack, and the posts disagree, the next person stops. Indigo makes them move together.",
+    marks: [
+      ["Logo", "design"],
+      ["Printing", "design"],
+      ["Poster", "design"],
+      ["Advertising", "design"],
+    ],
   },
   services: {
     heading: "Where it breaks",
