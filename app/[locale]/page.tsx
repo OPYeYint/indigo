@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 export const instant = false;
 import { HeroTitle } from "@/components/hero-title";
+import { specimenFontClass } from "@/lib/hero-fonts";
 import { Reveal } from "@/components/reveal";
 import { StartLink } from "@/components/start-link";
 import { StudyList } from "@/components/study-list";
@@ -38,7 +39,7 @@ export default async function HomePage({
     <main>
       <section
         id="hero"
-        className={`${display.variable} hero-poster`}
+        className={`${display.variable} ${specimenFontClass} hero-poster`}
       >
         <div className="hero-z-top">
           <p className="hero-kicker hero-note" data-ink="print">
@@ -67,7 +68,7 @@ export default async function HomePage({
                 <path d="M12.4 9.1v13.8L23.4 16z" fill="#f8f234" />
               </svg>
             </span>
-            <HeroTitle lines={lines} />
+            <HeroTitle lines={lines} fonts={specimenFontClass} />
             <p className="hero-support" data-ink="lovely">
               {copy.hero.line}
             </p>
