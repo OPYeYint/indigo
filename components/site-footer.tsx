@@ -22,7 +22,19 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: Copy }) {
           </Link>
         </nav>
       </div>
-      <p className="mt-8 max-w-xl text-sm text-foreground/60">{copy.footer.sample}</p>
+      <ul className="mt-8 flex flex-wrap items-center gap-y-2 text-sm">
+        {copy.hero.marks.map((item, index) => (
+          <li key={item} className="inline-flex items-center">
+            {index > 0 ? (
+              <span className="px-2.5 text-foreground/35" aria-hidden="true">
+                •
+              </span>
+            ) : null}
+            {item}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 max-w-xl text-sm text-foreground/60">{copy.footer.sample}</p>
     </footer>
   );
 }

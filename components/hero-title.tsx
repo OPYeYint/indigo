@@ -23,6 +23,7 @@ export function HeroTitle({ lines, fonts }: { lines: string[]; fonts: string }) 
   const colorRef = useRef<HTMLSpanElement>(null);
   const hexRef = useRef<HTMLSpanElement>(null);
   const swatchRef = useRef<HTMLSpanElement>(null);
+  const dismissRef = useRef<() => void>(() => {});
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -133,7 +134,7 @@ export function HeroTitle({ lines, fonts }: { lines: string[]; fonts: string }) 
     const lockup = title.closest(".hero-lockup");
     const obstacles = [
       ...title.querySelectorAll<HTMLElement>(".hero-char"),
-      ...((lockup?.querySelectorAll<HTMLElement>(".hero-play, .hero-support") ?? [])),
+      ...((lockup?.querySelectorAll<HTMLElement>(".hero-play, .hero-actions") ?? [])),
     ]
       .filter((node) => node !== el)
       .map((node) => node.getBoundingClientRect());
@@ -214,6 +215,21 @@ export function HeroTitle({ lines, fonts }: { lines: string[]; fonts: string }) 
     pickerRef.current?.classList.remove("is-on");
     hideDot();
   };
+
+  dismissRef.current = () => {
+    const lit = litRef.current;
+    if (lit) {
+      clear(lit);
+      litRef.current = null;
+    }
+    hidePicker();
+  };
+
+  useEffect(() => {
+    const onScroll = () => dismissRef.current();
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => window.removeEventListener("scroll", onScroll, { capture: true });
+  }, []);
 
   const stillOnChar = (target: EventTarget | null) =>
     target instanceof Element && Boolean(target.closest(".hero-char"));

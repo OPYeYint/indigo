@@ -41,7 +41,7 @@ export type Copy = {
     slogan: string;
     lines: [string, string, string];
     line: string;
-    marks: [string, string][];
+    marks: string[];
   };
   services: {
     heading: string;
@@ -66,7 +66,6 @@ export type Copy = {
     intro: string;
     gallery: string;
     list: string;
-    kicker: string;
     enter: string;
     hintWalk: string;
     hintClick: string;

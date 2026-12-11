@@ -248,11 +248,6 @@ export function WorkGallery({
           </p>
 
           <div ref={capRef} className={styles.caption}>
-            <p className={styles.kicker}>
-              <span className={styles.mask}>
-                <span style={line("370ms")}>{copy.kicker}</span>
-              </span>
-            </p>
             <h1 ref={headRef} className={cn(styles.headline, locale === "my" && styles.headlineMy)}>
               <span className={styles.mask}>
                 <span style={line("430ms")}>{copy.heading}</span>

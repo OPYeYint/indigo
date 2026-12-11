@@ -37,9 +37,10 @@ const SMALL_QUERY =
 
 const R = 18;
 const RIN = 12.2;
-const PW = 1.36;
-const PH = 1.36 * (763 / 567);
 const PY = 1.95;
+const MAT = 0.085;
+const FRAME = 0.062;
+const BRASS = 0.012;
 const STEP = (Math.PI * 2) / 36;
 const OUTER_COUNT = 36;
 const INNER_COUNT = 24;
@@ -75,36 +76,41 @@ function sameSlot(a: Slot, b: Slot) {
   return a.wall === b.wall && Math.abs(a.angle - b.angle) < 0.0001;
 }
 
+const MAX_W = 1.58;
+const MAX_H = 2.08;
+const WALL = 0xf4f1eb;
+
 function optimizedSrc(src: string) {
-  return `/_next/image?url=${encodeURIComponent(src)}&w=1080&q=75`;
+  return `/_next/image?url=${encodeURIComponent(src)}&w=1920&q=90`;
 }
 
-function paintCover(image: HTMLImageElement | null, title: string) {
+function pieceSize(image: HTMLImageElement | null) {
+  const ratio =
+    image && image.naturalWidth > 0 && image.naturalHeight > 0
+      ? image.naturalWidth / image.naturalHeight
+      : 3 / 4;
+  let w = MAX_W;
+  let h = w / ratio;
+  if (h > MAX_H) {
+    h = MAX_H;
+    w = h * ratio;
+  }
+  return { w, h };
+}
+
+function paintFallback(title: string) {
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = Math.round(768 * (PH / PW));
+  canvas.width = 1200;
+  canvas.height = 1600;
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
-  ctx.fillStyle = "#f2f2f2";
+  ctx.fillStyle = "#f4f0e8";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  if (!image) {
-    ctx.fillStyle = "#2e0094";
-    ctx.font = "600 42px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(title, canvas.width / 2, canvas.height / 2, canvas.width - 80);
-    return canvas;
-  }
-  const maxW = canvas.width * 0.9;
-  const maxH = canvas.height * 0.9;
-  const ratio = image.naturalWidth / image.naturalHeight || 1;
-  let dw = maxW;
-  let dh = dw / ratio;
-  if (dh > maxH) {
-    dh = maxH;
-    dw = dh * ratio;
-  }
-  ctx.drawImage(image, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+  ctx.fillStyle = "#1c1916";
+  ctx.font = "600 72px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(title, canvas.width / 2, canvas.height / 2, canvas.width - 160);
   return canvas;
 }
 
@@ -160,7 +166,7 @@ function fitText(
   return next;
 }
 
-function drawLabel(
+function drawPlaque(
   title: string,
   category: string,
   count: number,
@@ -169,22 +175,27 @@ function drawLabel(
   mono: string,
 ) {
   const canvas = document.createElement("canvas");
-  canvas.width = 1280;
-  canvas.height = 420;
+  canvas.width = 1024;
+  canvas.height = 280;
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "rgba(46, 0, 148, 0.72)";
-  fitText(ctx, category.toUpperCase(), 1200, 48, 28, mono, "500");
-  ctx.fillText(category.toUpperCase(), 36, 78);
-  ctx.fillStyle = "#2e0094";
-  fitText(ctx, title, 1200, 88, 36, sans, "600");
-  ctx.fillText(title, 36, 200);
-  ctx.fillStyle = "rgba(46, 0, 148, 0.72)";
-  const meta = `${count} ${photos.toUpperCase()}`;
-  fitText(ctx, meta, 1200, 40, 24, mono, "400");
-  ctx.fillText(meta, 36, 330);
+  ctx.strokeStyle = "rgba(28, 25, 22, 0.4)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(412, 34);
+  ctx.lineTo(612, 34);
+  ctx.stroke();
+  ctx.fillStyle = "#1c1916";
+  fitText(ctx, title, 960, 62, 28, sans, "600");
+  ctx.fillText(title, 512, 118);
+  ctx.fillStyle = "rgba(28, 25, 22, 0.62)";
+  const meta =
+    category && category !== title ? `${category}  ·  ${count} ${photos}` : `${count} ${photos}`;
+  fitText(ctx, meta, 960, 30, 18, mono, "400");
+  ctx.fillText(meta, 512, 198);
   return canvas;
 }
 
@@ -192,54 +203,148 @@ function canvasTexture(canvas: HTMLCanvasElement, anisotropy: number) {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = anisotropy;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.needsUpdate = true;
   return texture;
 }
 
-function verticalMap(stops: [number, string][], anisotropy: number) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 4;
-  canvas.height = 256;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return canvasTexture(canvas, anisotropy);
-  const gradient = ctx.createLinearGradient(0, 0, 0, 256);
-  for (const [stop, color] of stops) gradient.addColorStop(stop, color);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 4, 256);
-  return canvasTexture(canvas, anisotropy);
+function imageTexture(image: HTMLImageElement, anisotropy: number) {
+  const texture = new THREE.Texture(image);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = anisotropy;
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
 }
 
-function floorMap(anisotropy: number) {
+function grain(ctx: CanvasRenderingContext2D, amount: number) {
+  const { width, height } = ctx.canvas;
+  const image = ctx.getImageData(0, 0, width, height);
+  const data = image.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const n = (Math.random() - 0.5) * amount;
+    data[i] = Math.max(0, Math.min(255, data[i] + n));
+    data[i + 1] = Math.max(0, Math.min(255, data[i + 1] + n));
+    data[i + 2] = Math.max(0, Math.min(255, data[i + 2] + n));
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
+function plasterMap(anisotropy: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvasTexture(canvas, anisotropy);
+  const gradient = ctx.createLinearGradient(0, 0, 0, 512);
+  gradient.addColorStop(0, "#e4dfd6");
+  gradient.addColorStop(0.1, "#f3f0ea");
+  gradient.addColorStop(0.46, "#f7f5f1");
+  gradient.addColorStop(0.8, "#f3f0ea");
+  gradient.addColorStop(1, "#e2dcd2");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 512, 512);
+  grain(ctx, 7);
+  const texture = canvasTexture(canvas, anisotropy);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.repeat.set(18, 1);
+  return texture;
+}
+
+function galleryFloor(anisotropy: number) {
+  const size = 2048;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvasTexture(canvas, anisotropy);
+  const center = size / 2;
+  const gradient = ctx.createRadialGradient(center, center, size * 0.08, center, center, size * 0.5);
+  gradient.addColorStop(0, "#d5cdc2");
+  gradient.addColorStop(0.28, "#ddd6cc");
+  gradient.addColorStop(0.46, "#f4f0e8");
+  gradient.addColorStop(0.72, "#e7e1d7");
+  gradient.addColorStop(1, "#d8d0c4");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+  grain(ctx, 4);
+  const texture = canvasTexture(canvas, anisotropy);
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  return texture;
+}
+
+function ceilingMap(anisotropy: number) {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 1024;
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvasTexture(canvas, anisotropy);
-  const inner = 512 * (RIN / R);
-  const gradient = ctx.createRadialGradient(512, 512, inner, 512, 512, 512);
-  gradient.addColorStop(0, "#d9d3ee");
-  gradient.addColorStop(0.55, "#ece8f6");
-  gradient.addColorStop(1, "#f7f6fb");
-  ctx.fillStyle = "#ece8f6";
+  ctx.fillStyle = "#ebe6dc";
   ctx.fillRect(0, 0, 1024, 1024);
-  ctx.fillStyle = gradient;
+  const wash = ctx.createRadialGradient(512, 512, 60, 512, 512, 520);
+  wash.addColorStop(0, "rgba(255, 252, 246, 0.7)");
+  wash.addColorStop(1, "rgba(255, 252, 246, 0)");
+  ctx.fillStyle = wash;
   ctx.fillRect(0, 0, 1024, 1024);
+  const ring = 438;
+  for (let i = 0; i < 18; i += 1) {
+    const angle = (i / 18) * Math.PI * 2;
+    const x = 512 + Math.cos(angle) * ring;
+    const y = 512 + Math.sin(angle) * ring;
+    const glow = ctx.createRadialGradient(x, y, 2, x, y, 54);
+    glow.addColorStop(0, "rgba(255, 248, 232, 0.98)");
+    glow.addColorStop(0.22, "rgba(255, 236, 204, 0.55)");
+    glow.addColorStop(1, "rgba(255, 236, 204, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(x, y, 54, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fffaf2";
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
   return canvasTexture(canvas, anisotropy);
 }
 
-function radialMap(inner: string, innerStop: number, outer: string, anisotropy: number) {
+function washMap(anisotropy: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvasTexture(canvas, anisotropy);
+  const gradient = ctx.createRadialGradient(256, 132, 12, 256, 200, 250);
+  gradient.addColorStop(0, "rgba(255, 246, 230, 0.62)");
+  gradient.addColorStop(0.42, "rgba(255, 244, 226, 0.2)");
+  gradient.addColorStop(1, "rgba(255, 244, 226, 0)");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 512, 512);
+  const texture = canvasTexture(canvas, anisotropy);
+  texture.premultiplyAlpha = false;
+  return texture;
+}
+
+function shadowMap(anisotropy: number) {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvasTexture(canvas, anisotropy);
-  const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gradient.addColorStop(0, inner);
-  gradient.addColorStop(innerStop, inner);
-  gradient.addColorStop(1, outer);
+  const gradient = ctx.createRadialGradient(128, 128, 8, 128, 128, 124);
+  gradient.addColorStop(0, "rgba(24, 20, 16, 0.32)");
+  gradient.addColorStop(0.5, "rgba(24, 20, 16, 0.12)");
+  gradient.addColorStop(1, "rgba(24, 20, 16, 0)");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 256, 256);
-  return canvasTexture(canvas, anisotropy);
+  const texture = canvasTexture(canvas, anisotropy);
+  texture.premultiplyAlpha = false;
+  return texture;
 }
 
 export async function createWorkRoom(
@@ -269,7 +374,7 @@ export async function createWorkRoom(
   );
   await Promise.race([
     Promise.all([readFonts(), ...loads]),
-    new Promise((resolve) => window.setTimeout(resolve, 4000)),
+    new Promise((resolve) => window.setTimeout(resolve, 7000)),
   ]);
   if (life.dead) return null;
 
@@ -281,7 +386,12 @@ export async function createWorkRoom(
 
   let renderer: THREE.WebGLRenderer | null = null;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
   } catch {
     renderer = null;
   }
@@ -292,12 +402,12 @@ export async function createWorkRoom(
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
-  renderer.setClearColor(0xffffff, 1);
+  renderer.setClearColor(WALL, 1);
   const anisotropy = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xffffff);
-  scene.fog = new THREE.Fog(0xffffff, 10, 46);
+  scene.background = new THREE.Color(WALL);
+  scene.fog = new THREE.Fog(WALL, 24, 54);
 
   const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 100);
   const geometries = new Set<THREE.BufferGeometry>();
@@ -315,22 +425,21 @@ export async function createWorkRoom(
     return mesh;
   };
 
+  const band = (radius: number, y: number, height: number, color: number, side: THREE.Side) => {
+    const mesh = track(
+      new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius, height, 160, 1, true),
+        new THREE.MeshBasicMaterial({ color, side }),
+      ),
+    );
+    mesh.position.y = y;
+    scene.add(mesh);
+  };
+
   const outerWall = track(
     new THREE.Mesh(
-      new THREE.CylinderGeometry(R, R, 6.2, 160, 1, true),
-      new THREE.MeshBasicMaterial({
-        map: verticalMap(
-          [
-            [0, "#e6e1f4"],
-            [0.2, "#f7f6fb"],
-            [0.6, "#ffffff"],
-            [0.86, "#f2f2f2"],
-            [1, "#ddd6f0"],
-          ],
-          anisotropy,
-        ),
-        side: THREE.BackSide,
-      }),
+      new THREE.CylinderGeometry(R, R, 6.2, 180, 1, true),
+      new THREE.MeshBasicMaterial({ map: plasterMap(anisotropy), side: THREE.BackSide }),
     ),
   );
   outerWall.position.y = 3.1;
@@ -338,124 +447,195 @@ export async function createWorkRoom(
 
   const innerWall = track(
     new THREE.Mesh(
-      new THREE.CylinderGeometry(RIN, RIN, 6.2, 120, 1, true),
-      new THREE.MeshBasicMaterial({
-        map: verticalMap(
-          [
-            [0, "#ece8f7"],
-            [0.3, "#fbfbfe"],
-            [0.8, "#ffffff"],
-            [1, "#e3def3"],
-          ],
-          anisotropy,
-        ),
-        side: THREE.FrontSide,
-      }),
+      new THREE.CylinderGeometry(RIN, RIN, 6.2, 140, 1, true),
+      new THREE.MeshBasicMaterial({ map: plasterMap(anisotropy), side: THREE.FrontSide }),
     ),
   );
   innerWall.position.y = 3.1;
   scene.add(innerWall);
 
+  band(R - 0.015, 0.045, 0.07, 0x2c2824, THREE.BackSide);
+  band(RIN + 0.015, 0.045, 0.07, 0x2c2824, THREE.FrontSide);
+  band(R - 0.02, 6.12, 0.06, 0xd9d3c8, THREE.BackSide);
+  band(RIN + 0.02, 6.12, 0.06, 0xd9d3c8, THREE.FrontSide);
+
   const floor = track(
     new THREE.Mesh(
-      new THREE.CircleGeometry(R, 160),
-      new THREE.MeshBasicMaterial({ map: floorMap(anisotropy) }),
+      new THREE.CircleGeometry(R, 220),
+      new THREE.MeshBasicMaterial({ map: galleryFloor(anisotropy), fog: false }),
     ),
   );
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
 
+  const court = track(
+    new THREE.Mesh(
+      new THREE.CircleGeometry(RIN - 0.08, 140),
+      new THREE.MeshBasicMaterial({ color: 0xd4cdc3, fog: false }),
+    ),
+  );
+  court.rotation.x = -Math.PI / 2;
+  court.position.y = 0.004;
+  scene.add(court);
+
+  const inlay = (radius: number) => {
+    const ring = track(
+      new THREE.Mesh(
+        new THREE.RingGeometry(radius - 0.014, radius + 0.014, 256),
+        new THREE.MeshBasicMaterial({ color: 0xc6b496, side: THREE.DoubleSide, fog: false }),
+      ),
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.008;
+    scene.add(ring);
+  };
+  inlay(16.62);
+  inlay(13.22);
+
   const ceiling = track(
     new THREE.Mesh(
-      new THREE.CircleGeometry(R, 160),
-      new THREE.MeshBasicMaterial({ color: 0xf7f6fb, side: THREE.BackSide }),
+      new THREE.CircleGeometry(R, 180),
+      new THREE.MeshBasicMaterial({ map: ceilingMap(anisotropy), side: THREE.BackSide }),
     ),
   );
   ceiling.rotation.x = -Math.PI / 2;
   ceiling.position.y = 6.2;
   scene.add(ceiling);
 
-  const coverTextures = pieces.map((piece, index) =>
-    canvasTexture(paintCover(covers[index], piece.title), anisotropy),
-  );
-  const labelTextures = pieces.map((piece) =>
-    canvasTexture(
-      drawLabel(piece.title, piece.category, piece.count, photosWord, fonts.sans, fonts.mono),
+  const sizes = pieces.map((_, index) => pieceSize(covers[index]));
+  const coverTextures = pieces.map((piece, index) => {
+    const image = covers[index];
+    return image
+      ? imageTexture(image, anisotropy)
+      : canvasTexture(paintFallback(piece.title), anisotropy);
+  });
+  const labelTextures = pieces.map((piece) => {
+    const texture = canvasTexture(
+      drawPlaque(piece.title, piece.category, piece.count, photosWord, fonts.sans, fonts.mono),
       anisotropy,
-    ),
-  );
+    );
+    texture.premultiplyAlpha = false;
+    return texture;
+  });
   coverTextures.forEach((texture) => textures.add(texture));
   labelTextures.forEach((texture) => textures.add(texture));
 
-  const frameMaterial = new THREE.MeshBasicMaterial({ color: 0x2e0094 });
-  materials.add(frameMaterial);
-  const haloMaterial = new THREE.MeshBasicMaterial({
-    map: radialMap("rgba(255,255,255,0.95)", 0.35, "rgba(255,255,255,0)", anisotropy),
+  const frameMaterial = new THREE.MeshBasicMaterial({ color: 0x141210, fog: false });
+  const lipMaterial = new THREE.MeshBasicMaterial({ color: 0xc6b496, fog: false });
+  const matMaterial = new THREE.MeshBasicMaterial({ color: 0xf7f4ee, fog: false });
+  const lampMaterial = new THREE.MeshBasicMaterial({ color: 0xc6b496, fog: false });
+  const washMaterial = new THREE.MeshBasicMaterial({
+    map: washMap(anisotropy),
     transparent: true,
     depthWrite: false,
+    fog: false,
   });
-  materials.add(haloMaterial);
-  if (haloMaterial.map) textures.add(haloMaterial.map);
   const shadowMaterial = new THREE.MeshBasicMaterial({
-    map: radialMap("rgba(46,0,148,0.22)", 0.25, "rgba(46,0,148,0)", anisotropy),
+    map: shadowMap(anisotropy),
     transparent: true,
     depthWrite: false,
+    fog: false,
   });
-  materials.add(shadowMaterial);
-  if (shadowMaterial.map) textures.add(shadowMaterial.map);
-
-  const printGeo = new THREE.PlaneGeometry(PW, PH);
-  const frameGeo = new THREE.BoxGeometry(PW + 0.07, PH + 0.07, 0.06);
-  const haloGeo = new THREE.PlaneGeometry(PW * 2.1, PH * 1.75);
-  const shadowGeo = new THREE.PlaneGeometry(PW * 1.25, PH * 1.18);
-  const labelW = PW;
-  const labelH = PW * (420 / 1280);
-  const labelGeo = new THREE.PlaneGeometry(labelW, labelH);
-  geometries.add(printGeo);
-  geometries.add(frameGeo);
-  geometries.add(haloGeo);
-  geometries.add(shadowGeo);
-  geometries.add(labelGeo);
+  for (const material of [frameMaterial, lipMaterial, matMaterial, lampMaterial, washMaterial, shadowMaterial]) {
+    materials.add(material);
+    if (material.map) textures.add(material.map);
+  }
 
   const pickables: THREE.Object3D[] = [];
   const prints = new Map<string, THREE.Object3D>();
 
   const hang = (slot: Slot, radius: number, rotation: number) => {
+    const { w, h } = sizes[slot.piece];
+    const outerW = w + (MAT + FRAME) * 2;
+    const outerH = h + (MAT + FRAME) * 2;
+    const matW = w + MAT * 2;
+    const matH = h + MAT * 2;
+    const plaqueW = Math.min(Math.max(w, 0.78), 1.22);
+    const plaqueH = plaqueW * (280 / 1024);
+
     const group = new THREE.Group();
     group.position.set(Math.cos(slot.angle) * radius, 0, Math.sin(slot.angle) * radius);
     group.rotation.y = rotation;
 
-    const halo = new THREE.Mesh(haloGeo, haloMaterial);
-    halo.position.set(0, PY + 0.05, 0.005);
-    group.add(halo);
+    const wash = track(
+      new THREE.Mesh(new THREE.PlaneGeometry(outerW * 1.65, outerH * 1.7), washMaterial),
+    );
+    wash.position.set(0, PY + outerH * 0.16, 0.004);
+    group.add(wash);
 
-    const shadow = new THREE.Mesh(shadowGeo, shadowMaterial);
-    shadow.position.set(0.05, PY - 0.06, 0.01);
+    const shadow = track(
+      new THREE.Mesh(new THREE.PlaneGeometry(outerW * 0.86, 0.16), shadowMaterial),
+    );
+    shadow.position.set(0.02, PY - outerH / 2 - 0.04, 0.008);
     group.add(shadow);
 
-    const frame = new THREE.Mesh(frameGeo, frameMaterial);
-    frame.position.set(0, PY, 0.045);
-    frame.userData = slot;
-    group.add(frame);
-    pickables.push(frame);
+    const back = track(
+      new THREE.Mesh(new THREE.BoxGeometry(outerW - 0.01, outerH - 0.01, 0.036), frameMaterial),
+    );
+    back.position.set(0, PY, 0.028);
+    back.userData = slot;
+    group.add(back);
+    pickables.push(back);
 
-    const printMaterial = new THREE.MeshBasicMaterial({ map: coverTextures[slot.piece] });
-    materials.add(printMaterial);
-    const print = new THREE.Mesh(printGeo, printMaterial);
-    print.position.set(0, PY, 0.077);
+    const mould = (width: number, height: number, x: number, y: number, material: THREE.Material, z: number) => {
+      const mesh = track(new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.016), material));
+      mesh.position.set(x, y, z);
+      mesh.userData = slot;
+      group.add(mesh);
+      pickables.push(mesh);
+    };
+    const halfW = outerW / 2;
+    const halfH = outerH / 2;
+    mould(outerW, FRAME, 0, PY + halfH - FRAME / 2, frameMaterial, 0.058);
+    mould(outerW, FRAME, 0, PY - halfH + FRAME / 2, frameMaterial, 0.058);
+    mould(FRAME, outerH - FRAME * 2, -halfW + FRAME / 2, PY, frameMaterial, 0.058);
+    mould(FRAME, outerH - FRAME * 2, halfW - FRAME / 2, PY, frameMaterial, 0.058);
+    const openW = outerW - FRAME * 2;
+    const openH = outerH - FRAME * 2;
+    mould(openW, BRASS, 0, PY + openH / 2 - BRASS / 2, lipMaterial, 0.081);
+    mould(openW, BRASS, 0, PY - openH / 2 + BRASS / 2, lipMaterial, 0.081);
+    mould(BRASS, openH - BRASS * 2, -openW / 2 + BRASS / 2, PY, lipMaterial, 0.081);
+    mould(BRASS, openH - BRASS * 2, openW / 2 - BRASS / 2, PY, lipMaterial, 0.081);
+
+    const mat = track(new THREE.Mesh(new THREE.PlaneGeometry(matW, matH), matMaterial));
+    mat.position.set(0, PY, 0.078);
+    mat.userData = slot;
+    group.add(mat);
+    pickables.push(mat);
+
+    const print = track(
+      new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ map: coverTextures[slot.piece], fog: false }),
+      ),
+    );
+    print.position.set(0, PY, 0.084);
     print.userData = slot;
     group.add(print);
     pickables.push(print);
     prints.set(slotKey(slot), print);
 
-    const labelMaterial = new THREE.MeshBasicMaterial({
-      map: labelTextures[slot.piece],
-      transparent: true,
-      depthWrite: false,
-    });
-    materials.add(labelMaterial);
-    const label = new THREE.Mesh(labelGeo, labelMaterial);
-    label.position.set(0, PY - PH / 2 - 0.08 - labelH / 2, 0.02);
+    const lamp = track(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(Math.min(w * 0.5, 0.7), 0.022, 0.04),
+        lampMaterial,
+      ),
+    );
+    lamp.position.set(0, PY + outerH / 2 + 0.028, 0.055);
+    group.add(lamp);
+
+    const label = track(
+      new THREE.Mesh(
+        new THREE.PlaneGeometry(plaqueW, plaqueH),
+        new THREE.MeshBasicMaterial({
+          map: labelTextures[slot.piece],
+          transparent: true,
+          depthWrite: false,
+          fog: false,
+        }),
+      ),
+    );
+    label.position.set(0, PY - outerH / 2 - 0.04 - plaqueH / 2, 0.03);
     label.userData = slot;
     group.add(label);
     pickables.push(label);
@@ -606,7 +786,7 @@ export async function createWorkRoom(
       const mesh = prints.get(slotKey(focusedSlot));
       if (!mesh) return;
       mesh.getWorldPosition(projected);
-      projected.y -= PH * 0.05;
+      projected.y -= 0.08;
       projected.project(camera);
       if (projected.z > 1) {
         hooks.placePill(null, null, true);

@@ -20,7 +20,6 @@ const display = Archivo_Black({
 });
 
 const cardInks = ["lovely", "cartoon", "classic", "cyber", "print", "pen", "editorial", "soft"] as const;
-const markInks = ["soft", "print", "cyber", "cartoon"] as const;
 
 export default async function HomePage({
   params,
@@ -47,17 +46,11 @@ export default async function HomePage({
               <span key={word}>{word}</span>
             ))}
           </p>
-          <div className="hero-z-corner">
-            <p className="hero-kicker hero-note hero-kicker-end" data-ink="pen">
-              {copy.hero.meta.map((word) => (
-                <span key={word}>{word}</span>
-              ))}
-            </p>
-            <StartLink href={`/${locale}/work`}>
-              {copy.cta.seeWork}
-              <ArrowRight aria-hidden="true" />
-            </StartLink>
-          </div>
+          <p className="hero-promise">
+            {copy.hero.meta.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </p>
         </div>
 
         <div className="hero-stage">
@@ -69,27 +62,25 @@ export default async function HomePage({
               </svg>
             </span>
             <HeroTitle lines={lines} fonts={specimenFontClass} />
-            <p className="hero-support" data-ink="lovely">
-              {copy.hero.line}
-            </p>
+            <div className="hero-actions">
+              <StartLink href={`/${locale}/contact`}>
+                {copy.cta.start}
+                <ArrowRight aria-hidden="true" />
+              </StartLink>
+              <Link href={`/${locale}/work`} className="hero-action-quiet">
+                {copy.cta.seeWork}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
 
         <div className="hero-z-bottom">
           <ul className="hero-marks">
-            {copy.hero.marks.map(([title, detail], index) => (
-              <li key={`${title}-${detail}`} className="hero-note" data-ink={markInks[index]}>
-                <span>{title}</span>
-                <span>{detail}</span>
-              </li>
+            {copy.hero.marks.map((item) => (
+              <li key={item}>{item}</li>
             ))}
           </ul>
-          <div className="hero-z-cta">
-            <StartLink href={`/${locale}/contact`}>
-              {copy.cta.start}
-              <ArrowRight aria-hidden="true" />
-            </StartLink>
-          </div>
         </div>
       </section>
 

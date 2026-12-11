@@ -113,15 +113,6 @@
   color: var(--ink);
 }
 
-.kicker {
-  width: max-content;
-  margin: 0 0 calc(10 * var(--u)) calc(3 * var(--u));
-  font-family: var(--font-geist-mono), var(--font-myanmar), ui-monospace, monospace;
-  font-size: max(11px, calc(11.5 * var(--u)));
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .headline {
   margin: 0;
   font-size: calc(150 * var(--u));
@@ -217,7 +208,6 @@
 }
 
 .my .hint,
-.my .kicker,
 .my .enter,
 .my .toggle button,
 .my .pill {
@@ -298,10 +288,6 @@
     right: 120px;
     bottom: 100px;
     left: 14px;
-  }
-
-  .kicker {
-    font-size: 11px;
   }
 
   .headline {
