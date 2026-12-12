@@ -104,20 +104,16 @@ export const en: Copy = {
   },
   work: {
     heading: "Work",
-    intro:
-      "Each project hangs as one cover. Open it for every photo. There are no filters.",
     gallery: "Gallery",
     list: "List",
-    enter: "See every project",
-    hintWalk: "Scroll or drag to walk",
-    hintClick: "Click a project to look closer",
-    hintOpen: "Click the project to open it",
-    hintBack: "Esc or click away to step back",
-    open: "Open the project",
+    hintWalk: "Drag to walk · Click to inspect",
+    hintOpen: "Click to open · Esc to step back",
+    open: "View project",
     back: "Back",
     previous: "Previous",
     next: "Next",
     photos: "photos",
+    projects: "projects",
   },
   about: {
     title: "About",
@@ -163,6 +159,7 @@ export const en: Copy = {
   footer: {
     sample: "The studies on this site are samples, ready to be replaced.",
   },
+  loading: "Loading",
   studies: [
     {
       slug: "three-marks",

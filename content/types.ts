@@ -63,19 +63,16 @@ export type Copy = {
   };
   work: {
     heading: string;
-    intro: string;
     gallery: string;
     list: string;
-    enter: string;
     hintWalk: string;
-    hintClick: string;
     hintOpen: string;
-    hintBack: string;
     open: string;
     back: string;
     previous: string;
     next: string;
     photos: string;
+    projects: string;
   };
   about: {
     title: string;
@@ -115,5 +112,6 @@ export type Copy = {
   footer: {
     sample: string;
   };
+  loading: string;
   studies: Study[];
 };

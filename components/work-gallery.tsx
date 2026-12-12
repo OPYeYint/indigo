@@ -6,7 +6,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Copy } from "@/content/types";
 import type { WorkPiece } from "@/lib/work-pieces";
 import type { Locale } from "@/lib/locale";
+import { PageLoader } from "@/components/page-loader";
 import type { WorkRoomApi } from "@/components/work-room";
+import { getCopy } from "@/lib/copy";
 import { cn } from "cn";
 import styles from "./work-gallery.module.css";
 
@@ -27,9 +29,6 @@ export function WorkGallery({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const roomRef = useRef<WorkRoomApi | null>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
-  const headRef = useRef<HTMLHeadingElement>(null);
-  const linkRef = useRef<HTMLButtonElement>(null);
-  const capRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<Origin | "detail">("gallery");
   const originRef = useRef<Origin>("gallery");
   const openRef = useRef<(index: number) => void>(() => {});
@@ -38,6 +37,8 @@ export function WorkGallery({
 
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [canvasEpoch, setCanvasEpoch] = useState(0);
+  const canvasTries = useRef(0);
   const [focused, setFocused] = useState(false);
   const [view, setView] = useState<Origin | "detail">("gallery");
   const [origin, setOrigin] = useState<Origin>("gallery");
@@ -78,6 +79,10 @@ export function WorkGallery({
     document.documentElement.classList.add("work-room-lock");
     return () => document.documentElement.classList.remove("work-room-lock");
   }, [failed]);
+
+  useLayoutEffect(() => {
+    setReady(false);
+  }, [pieceKey, copy.photos, canvasEpoch, locale]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -127,11 +132,25 @@ export function WorkGallery({
           },
         },
         life,
+        locale === "my",
       );
-      if (life.dead || !api) {
+      if (life.dead) {
         api?.destroy();
         return;
       }
+      if (!api) {
+        if (canvasTries.current < 1) {
+          canvasTries.current += 1;
+          setCanvasEpoch((epoch) => epoch + 1);
+          return;
+        }
+        setFailed(true);
+        setView("list");
+        viewRef.current = "list";
+        return;
+      }
+      canvasTries.current = 0;
+      setFailed(false);
       roomRef.current = api;
     })();
 
@@ -140,7 +159,7 @@ export function WorkGallery({
       api?.destroy();
       roomRef.current = null;
     };
-  }, [pieceKey, copy.photos]);
+  }, [pieceKey, copy.photos, canvasEpoch, locale]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -166,41 +185,6 @@ export function WorkGallery({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useLayoutEffect(() => {
-    const head = headRef.current;
-    const link = linkRef.current;
-    const cap = capRef.current;
-    if (!head || !link || !cap) return;
-    const apply = () => {
-      const small = window.matchMedia(
-        "(max-width: 819px), (orientation: portrait) and (max-width: 1100px), (orientation: landscape) and (max-height: 500px)",
-      ).matches;
-      if (small || locale === "my") {
-        link.style.position = "";
-        link.style.left = "";
-        link.style.bottom = "";
-        link.style.marginTop = "";
-        return;
-      }
-      const headBox = head.getBoundingClientRect();
-      const capBox = cap.getBoundingClientRect();
-      const unit = Math.min(window.innerWidth / 1440, window.innerHeight / 900);
-      link.style.position = "absolute";
-      link.style.left = `${headBox.right - capBox.left + 26 * unit}px`;
-      link.style.bottom = "0px";
-      link.style.marginTop = "0px";
-    };
-    apply();
-    const observer = new ResizeObserver(apply);
-    observer.observe(head);
-    window.addEventListener("resize", apply);
-    document.fonts.ready.then(apply).catch(() => {});
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", apply);
-    };
-  }, [locale, ready, view]);
-
   const piece = openIndex == null ? null : pieces[openIndex];
 
   const showList = () => {
@@ -223,50 +207,43 @@ export function WorkGallery({
   return (
     <div className={cn(styles.root, locale === "my" && styles.my)}>
       <div className={styles.stage} hidden={failed}>
-        <canvas ref={canvasRef} className={styles.canvas} aria-label={copy.heading} />
-        <div className={cn(styles.veil, ready && styles.veilOff)} />
+        <canvas key={canvasEpoch} ref={canvasRef} className={styles.canvas} aria-label={copy.heading} />
+        <div className={cn(styles.veil, ready && styles.veilOff)} aria-hidden={ready}>
+          <PageLoader
+            tone="dark"
+            placement="overlay"
+            label={getCopy(locale).loading}
+            myanmar={locale === "my"}
+          />
+        </div>
         <div
           className={cn(styles.gui, ready && styles.guiReady, view !== "gallery" && styles.guiAway)}
           inert={view !== "gallery"}
         >
-          <div className={styles.arrows}>
-            <button type="button" className={styles.arrow} aria-label={copy.previous} onClick={() => roomRef.current?.prev()}>
-              <ArrowLeft aria-hidden strokeWidth={1.6} size={20} />
-            </button>
-            <button type="button" className={styles.arrow} aria-label={copy.next} onClick={() => roomRef.current?.next()}>
-              <ArrowRight aria-hidden strokeWidth={1.6} size={20} />
-            </button>
-          </div>
+          <div className={styles.dock}>
+            <div className={styles.arrows}>
+              <button type="button" className={styles.arrow} aria-label={copy.previous} onClick={() => roomRef.current?.prev()}>
+                <ArrowLeft aria-hidden strokeWidth={1.6} size={18} />
+              </button>
+              <button type="button" className={styles.arrow} aria-label={copy.next} onClick={() => roomRef.current?.next()}>
+                <ArrowRight aria-hidden strokeWidth={1.6} size={18} />
+              </button>
+            </div>
 
-          <p className={styles.hint}>
-            <span className={styles.mask}>
-              <span style={line("250ms")}>{focused ? copy.hintOpen : copy.hintWalk}</span>
-            </span>
-            <span className={styles.mask}>
-              <span style={line("310ms")}>{focused ? copy.hintBack : copy.hintClick}</span>
-            </span>
-          </p>
-
-          <div ref={capRef} className={styles.caption}>
-            <h1 ref={headRef} className={cn(styles.headline, locale === "my" && styles.headlineMy)}>
+            <p className={styles.hint}>
               <span className={styles.mask}>
-                <span style={line("430ms")}>{copy.heading}</span>
+                <span style={line("260ms")}>{focused ? copy.hintOpen : copy.hintWalk}</span>
               </span>
-            </h1>
-            <button ref={linkRef} type="button" className={styles.enter} onClick={showList}>
-              <span className={styles.mask}>
-                <span style={line("490ms")}>{copy.enter} →</span>
-              </span>
-            </button>
-          </div>
+            </p>
 
-          <div className={cn(styles.toggle, styles.toggleFloat)} role="group" aria-label={copy.heading}>
-            <button type="button" data-on={view === "gallery"} onClick={showGallery}>
-              {copy.gallery}
-            </button>
-            <button type="button" data-on="false" onClick={showList}>
-              {copy.list}
-            </button>
+            <div className={cn(styles.toggle, styles.dockToggle)} role="group" aria-label={copy.heading}>
+              <button type="button" data-on={view === "gallery"} onClick={showGallery}>
+                {copy.gallery}
+              </button>
+              <button type="button" data-on="false" onClick={showList}>
+                {copy.list}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -277,11 +254,13 @@ export function WorkGallery({
 
       {view === "list" ? (
         <section className={cn(styles.sheet, failed && "static inset-auto overflow-visible")} aria-label={copy.list}>
-          <div className="px-5 pt-8 pb-16 md:px-8 md:pt-12">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <div>
+          <div className={styles.editorialWrap}>
+            <div className={styles.editorialHeader}>
+              <div className={styles.editorialHeadingGroup}>
                 <h1 className="slogan max-w-4xl">{copy.heading}</h1>
-                <p className="mt-4 max-w-xl text-lg text-foreground/75">{copy.intro}</p>
+                <p className={styles.editorialProjects}>
+                  {pieces.length} {copy.projects}
+                </p>
               </div>
               {failed ? null : (
                 <div className={styles.toggle} role="group" aria-label={copy.heading}>
@@ -294,27 +273,33 @@ export function WorkGallery({
                 </div>
               )}
             </div>
-            <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+            <ul className={styles.editorialGrid}>
               {pieces.map((item, index) => (
                 <li key={item.id}>
-                  <button type="button" className="block w-full text-left" onClick={() => openFromList(index)}>
-                    <span className="relative block aspect-[4/5] border border-border bg-card">
+                  <button type="button" className={styles.editorialCard} onClick={() => openFromList(index)}>
+                    <span className={styles.editorialArt}>
                       {item.images[0] ? (
                         <Image
                           src={item.images[0]}
                           alt=""
                           fill
-                          sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 45vw"
+                          sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw"
                           className="object-contain"
                         />
                       ) : null}
                     </span>
-                    <span className="mt-3 block text-xl tracking-tight">{item.title}</span>
-                    {item.category !== item.title ? (
-                      <span className="mt-1 block text-sm text-foreground/60">{item.category}</span>
-                    ) : null}
-                    <span className="mt-1 block font-mono text-xs tracking-wide text-foreground/55">
-                      {item.images.length} {copy.photos}
+                    <span className={styles.editorialMeta}>
+                      <span className={styles.editorialRow}>
+                        <span className={styles.editorialIndex}>{String(index + 1).padStart(2, "0")}</span>
+                        <span className={styles.editorialTitle}>{item.title}</span>
+                        <ArrowRight aria-hidden strokeWidth={1.6} size={15} className={styles.editorialArrow} />
+                      </span>
+                      <span className={styles.editorialSub}>
+                        <span>{item.category !== item.title ? item.category : ""}</span>
+                        <span className={styles.editorialCount}>
+                          {item.images.length} {copy.photos}
+                        </span>
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -347,6 +332,7 @@ function Detail({
   onBack: () => void;
 }) {
   const backRef = useRef<HTMLButtonElement>(null);
+  const total = String(piece.images.length).padStart(2, "0");
 
   useEffect(() => {
     backRef.current?.focus();
@@ -354,35 +340,53 @@ function Detail({
 
   return (
     <section className={styles.sheet} aria-label={piece.title}>
-      <div className="px-5 pt-8 pb-20 md:px-8 md:pt-12">
-        <button
-          ref={backRef}
-          type="button"
-          onClick={onBack}
-          className="inline-flex min-h-10 items-center text-sm underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
-        >
+      <div className={styles.editorialWrap}>
+        <button ref={backRef} type="button" onClick={onBack} className={styles.editorialBack}>
+          <ArrowLeft aria-hidden strokeWidth={1.6} size={15} />
           {copy.back}
         </button>
-        {piece.category !== piece.title ? (
-          <p className="mt-8 text-sm text-foreground/60">{piece.category}</p>
-        ) : null}
-        <h1 className="slogan mt-3 max-w-4xl">{piece.title}</h1>
-        <p className="mt-4 font-mono text-sm text-foreground/60">
-          {piece.images.length} {copy.photos}
-        </p>
-        <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3">
+
+        <div className={styles.detailHead}>
+          <div>
+            {piece.category !== piece.title ? (
+              <p className={styles.editorialKicker}>{piece.category}</p>
+            ) : null}
+            <h1 className="slogan mt-3 max-w-4xl">{piece.title}</h1>
+          </div>
+          <p className={styles.detailSpec}>
+            {piece.images.length} {copy.photos}
+          </p>
+        </div>
+
+        <ul className={styles.plateGrid}>
           {piece.images.map((src, index) => (
-            <li key={`${src}-${index}`} className="relative aspect-square border border-border bg-card">
-              <Image
-                src={src}
-                alt={`${piece.title} ${index + 1}`}
-                fill
-                sizes="(min-width: 768px) 30vw, 45vw"
-                className="object-contain"
-              />
+            <li key={`${src}-${index}`} className={styles.plateItem}>
+              <div className={styles.plateSurface}>
+                <Image
+                  src={src}
+                  alt={`${piece.title} ${index + 1}`}
+                  fill
+                  priority={index < 2}
+                  sizes="(min-width: 1480px) 680px, (min-width: 768px) 46vw, 92vw"
+                  className="object-contain"
+                />
+              </div>
+              <div className={styles.plateCaption}>
+                <span>{piece.title}</span>
+                <span>
+                  {String(index + 1).padStart(2, "0")} / {total}
+                </span>
+              </div>
             </li>
           ))}
         </ul>
+
+        <div className={styles.detailFoot}>
+          <button type="button" onClick={onBack} className={styles.editorialBack}>
+            <ArrowLeft aria-hidden strokeWidth={1.6} size={15} />
+            {copy.back}
+          </button>
+        </div>
       </div>
     </section>
   );

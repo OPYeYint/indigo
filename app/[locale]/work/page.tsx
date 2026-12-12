@@ -15,7 +15,7 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const copy = getCopy(locale);
-  return { title: copy.work.heading, description: copy.work.intro };
+  return { title: copy.work.heading, description: copy.meta.description };
 }
 
 export default async function WorkPage({

@@ -47,21 +47,26 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
     { href: `/${locale}/contact`, label: copy.nav.contact },
   ];
   const workRoom = pathname === `/${locale}/work`;
-  const light = onDark && !solid && !open && !workRoom;
+  const light = workRoom || (onDark && !solid && !open);
 
   return (
     <header
       className={cn(
         "sticky top-0 z-40 transition-colors duration-300",
-        (solid || open || workRoom) &&
-          "border-b border-border bg-background/92 backdrop-blur-md",
+        workRoom
+          ? "border-b border-white/10 bg-[#0b0c10]/94 text-white backdrop-blur-md"
+          : (solid || open) &&
+            "border-b border-border bg-background/92 backdrop-blur-md",
       )}
     >
       <div className="flex items-center justify-between gap-4 px-5 py-4 md:px-8">
         <Link
           href={`/${locale}`}
           aria-label="Indigo"
-          className="relative block h-9 w-40 shrink-0 overflow-hidden mix-blend-multiply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+          className={cn(
+            "relative block h-9 w-40 shrink-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
+            !light && "mix-blend-multiply",
+          )}
         >
           <Image
             src={light ? "/portfolio/logo-3-light.png" : "/portfolio/logo-3.png"}
@@ -82,7 +87,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
               className={cn(
                 "text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
                 light
-                  ? "text-white/80 hover:text-white aria-[current=page]:text-white"
+                  ? "text-white/75 hover:text-white aria-[current=page]:text-[var(--accent)]"
                   : "text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground",
               )}
             >
@@ -92,7 +97,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
           <LanguageSwitch locale={locale} pathname={pathname} light={light} />
           <Link
             href={`/${locale}/contact`}
-            className="inline-flex h-10 items-center rounded-full bg-[var(--accent)] px-4 text-sm text-[var(--neutral-ink)] transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="inline-flex h-10 items-center rounded-full bg-[var(--accent)] px-4 text-sm font-medium text-[var(--neutral-ink)] transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             {copy.cta.start}
           </Link>
@@ -113,19 +118,30 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
       </div>
 
       {open ? (
-        <div id="site-menu" className="border-t border-border bg-background px-5 py-4 text-foreground md:hidden">
+        <div
+          id="site-menu"
+          className={cn(
+            "border-t px-5 py-4 md:hidden",
+            workRoom
+              ? "border-white/10 bg-[#0f1016] text-white"
+              : "border-border bg-background text-foreground",
+          )}
+        >
           <nav className="flex flex-col gap-4" aria-label="Primary">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={pathname === link.href ? "page" : undefined}
-                className="text-2xl tracking-tight"
+                className={cn(
+                  "text-2xl tracking-tight",
+                  workRoom && "aria-[current=page]:text-[var(--accent)]",
+                )}
               >
                 {link.label}
               </Link>
             ))}
-            <LanguageSwitch locale={locale} pathname={pathname} />
+            <LanguageSwitch locale={locale} pathname={pathname} light={workRoom} />
             <Link
               href={`/${locale}/contact`}
               className="mt-2 inline-flex h-12 w-fit items-center rounded-full bg-[var(--accent)] px-6 text-base text-[var(--neutral-ink)]"
