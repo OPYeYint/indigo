@@ -8,6 +8,7 @@ import { HeroTitle } from "@/components/hero-title";
 import { specimenFontClass } from "@/lib/hero-fonts";
 import { Reveal } from "@/components/reveal";
 import { StartLink } from "@/components/start-link";
+import { Button } from "@/components/ui/button";
 import { StudyList } from "@/components/study-list";
 import { getCopy } from "@/lib/copy";
 import { isLocale } from "@/lib/locale";
@@ -40,47 +41,62 @@ export default async function HomePage({
         id="hero"
         className={`${display.variable} ${specimenFontClass} hero-poster`}
       >
-        <div className="hero-z-top">
+        <div className="hero-panel">
           <p className="hero-kicker hero-note" data-ink="print">
             {copy.hero.kicker.map((word) => (
               <span key={word}>{word}</span>
             ))}
           </p>
-          <p className="hero-promise">
-            {copy.hero.meta.map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </p>
-        </div>
-
-        <div className="hero-stage">
           <div className="hero-lockup">
-            <span className="hero-play" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="34" height="34">
-                <rect width="32" height="32" rx="8" fill="#2e0094" />
-                <path d="M12.4 9.1v13.8L23.4 16z" fill="#f8f234" />
-              </svg>
-            </span>
             <HeroTitle lines={lines} fonts={specimenFontClass} />
             <div className="hero-actions">
-              <StartLink href={`/${locale}/contact`}>
-                {copy.cta.start}
-                <ArrowRight aria-hidden="true" />
-              </StartLink>
-              <Link href={`/${locale}/work`} className="hero-action-quiet">
+              <StartLink href={`/${locale}/contact`}>{copy.cta.start}</StartLink>
+              <Button
+                nativeButton={false}
+                render={<Link href={`/${locale}/work`} />}
+                className="press hero-action-main h-12 rounded-full bg-[var(--neutral-ink)] px-6 text-base text-[var(--neutral-canvas)] hover:bg-[var(--neutral-ink)] hover:brightness-110 active:scale-[0.98] focus-visible:ring-[var(--accent)]"
+              >
                 {copy.cta.seeWork}
                 <ArrowRight aria-hidden="true" />
-              </Link>
+              </Button>
             </div>
+            <ul className="hero-scan">
+              {copy.hero.scan.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        <div className="hero-z-bottom">
-          <ul className="hero-marks">
-            {copy.hero.marks.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+        <div className="hero-strip">
+          <svg
+            className="hero-strip-curve"
+            viewBox="0 0 1440 62"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M0 62 H1062 C1092 62 1098 54 1116 34 C1138 9 1146 1 1178 1 H1440 V62 Z" />
+          </svg>
+          <div className="hero-strip-body">
+            <p className="hero-strip-lead">
+              {copy.hero.stripLead.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </p>
+            <ul className="hero-stats">
+              {copy.hero.stats.map((stat) => (
+                <li key={stat.label} className="hero-stat">
+                  <span className="hero-stat-value">{stat.value}</span>
+                  <span className="hero-stat-label">{stat.label}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="hero-promise">
+              {copy.hero.meta.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </p>
+          </div>
         </div>
       </section>
 

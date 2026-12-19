@@ -20,7 +20,7 @@ export const en: Copy = {
   },
   hero: {
     kicker: ["Indigo", "Branding", "Agency"],
-    meta: ["You Run Your Business", "We Run Your Marketing.."],
+    meta: ["You Run Your Business", "We Run Your Marketing"],
     rail: "New projects open",
     slogan: "Moving forward with indigo",
     lines: ["Moving", "Forward", "with indigo!"],
@@ -31,6 +31,19 @@ export const en: Copy = {
       "Packaging & Menus",
       "Print & Vinyl",
       "Marketing Strategy",
+    ],
+    scan: [
+      "Branding design",
+      "Social media design",
+      "Poster design",
+      "Billboard design",
+      "Printing design",
+    ],
+    stripLead: ["Nine services", "one offer"],
+    stats: [
+      { value: "100+", label: "Projects finished" },
+      { value: "5+", label: "Years experience" },
+      { value: "9", label: "Brand services" },
     ],
   },
   services: {

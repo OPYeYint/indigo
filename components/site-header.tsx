@@ -1,9 +1,10 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import type { Copy } from "@/content/types";
 import type { Locale } from "@/lib/locale";
 import { swapLocale } from "@/lib/locale";
@@ -26,7 +27,8 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
       return () => window.removeEventListener("scroll", onScroll);
     }
 
-    const onScroll = () => setSolid(hero.getBoundingClientRect().bottom <= 80);
+    const onScroll = () =>
+      setSolid(window.scrollY > 8 || hero.getBoundingClientRect().bottom <= 80);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -52,14 +54,14 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-colors duration-300",
+        "site-header sticky top-0 z-40 transition-colors duration-300",
         workRoom
           ? "border-b border-white/10 bg-[#0b0c10]/94 text-white backdrop-blur-md"
           : (solid || open) &&
             "border-b border-border bg-background/92 backdrop-blur-md",
       )}
     >
-      <div className="flex items-center justify-between gap-4 px-5 py-4 md:px-8">
+      <div className="flex items-center justify-between gap-4 px-5 py-4 md:px-[7.8vw]">
         <Link
           href={`/${locale}`}
           aria-label="Indigo"
@@ -88,7 +90,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
                 "text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
                 light
                   ? "text-white/75 hover:text-white aria-[current=page]:text-[var(--accent)]"
-                  : "text-foreground/80 hover:text-foreground aria-[current=page]:text-foreground",
+                  : "text-foreground/70 hover:text-foreground aria-[current=page]:text-foreground",
               )}
             >
               {link.label}
@@ -97,9 +99,10 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
           <LanguageSwitch locale={locale} pathname={pathname} light={light} />
           <Link
             href={`/${locale}/contact`}
-            className="inline-flex h-10 items-center rounded-full bg-[var(--accent)] px-4 text-sm font-medium text-[var(--neutral-ink)] transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            className="site-header-cta inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-sm font-medium text-[var(--neutral-ink)] transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
             {copy.cta.start}
+            <ArrowRight aria-hidden="true" className="size-4" />
           </Link>
         </nav>
 
@@ -144,9 +147,10 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
             <LanguageSwitch locale={locale} pathname={pathname} light={workRoom} />
             <Link
               href={`/${locale}/contact`}
-              className="mt-2 inline-flex h-12 w-fit items-center rounded-full bg-[var(--accent)] px-6 text-base text-[var(--neutral-ink)]"
+              className="site-header-cta mt-2 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-base text-[var(--neutral-ink)]"
             >
               {copy.cta.start}
+              <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </nav>
         </div>
@@ -170,29 +174,28 @@ function LanguageSwitch({
   ];
 
   return (
-    <div className="flex items-center gap-3 text-sm">
-      {items.map((item) => (
-        <Link
-          key={item.code}
-          href={swapLocale(pathname, item.code)}
-          hrefLang={item.code}
-          lang={item.code}
-          aria-current={locale === item.code ? "true" : undefined}
-          className={cn(
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
-            item.code === "my" && "font-mm",
-            light
-              ? locale === item.code
-                ? "text-white"
-                : "text-white/50 hover:text-white"
-              : locale === item.code
-                ? "text-foreground"
-                : "text-foreground/45 hover:text-foreground",
-          )}
-        >
-          {item.label}
-        </Link>
-      ))}
+    <div
+      className={cn("lang-switch", light && "is-light")}
+      role="group"
+      aria-label="Language"
+    >
+      {items.map((item, index) => {
+        const active = locale === item.code;
+        return (
+          <Fragment key={item.code}>
+            {index > 0 ? <span className="lang-switch-rule" aria-hidden="true" /> : null}
+            <Link
+              href={swapLocale(pathname, item.code)}
+              hrefLang={item.code}
+              lang={item.code}
+              aria-current={active ? "true" : undefined}
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              {item.label}
+            </Link>
+          </Fragment>
+        );
+      })}
     </div>
   );
 }

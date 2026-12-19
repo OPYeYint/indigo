@@ -42,6 +42,9 @@ export type Copy = {
     lines: [string, string, string];
     line: string;
     marks: string[];
+    scan: string[];
+    stripLead: [string, string];
+    stats: { value: string; label: string }[];
   };
   services: {
     heading: string;
