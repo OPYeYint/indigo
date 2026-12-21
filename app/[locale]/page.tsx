@@ -60,23 +60,25 @@ export default async function HomePage({
                 <ArrowRight aria-hidden="true" />
               </Button>
             </div>
+          </div>
+        </div>
+
+        <div className="hero-strip">
+          <div className="hero-strip-curve-wrap">
+            <svg
+              className="hero-strip-curve"
+              viewBox="0 0 1440 62"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M0 62 H1062 C1092 62 1098 54 1116 34 C1138 9 1146 1 1178 1 H1440 V62 Z" />
+            </svg>
             <ul className="hero-scan">
               {copy.hero.scan.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
-        </div>
-
-        <div className="hero-strip">
-          <svg
-            className="hero-strip-curve"
-            viewBox="0 0 1440 62"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M0 62 H1062 C1092 62 1098 54 1116 34 C1138 9 1146 1 1178 1 H1440 V62 Z" />
-          </svg>
           <div className="hero-strip-body">
             <p className="hero-strip-lead">
               {copy.hero.stripLead.map((line) => (
