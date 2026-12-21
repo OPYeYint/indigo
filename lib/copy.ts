@@ -1,6 +1,6 @@
 import { en } from "@/content/en";
 import { my } from "@/content/my";
-import type { Copy, Study } from "@/content/types";
+import type { Copy, Highlight, Study } from "@/content/types";
 import type { Locale } from "@/lib/locale";
 
 const copies: Record<Locale, Copy> = { en, my };
@@ -15,4 +15,12 @@ export function getStudy(locale: Locale, slug: string): Study | undefined {
 
 export function studySlugs() {
   return en.studies.map((study) => study.slug);
+}
+
+export function getHighlight(locale: Locale, slug: string): Highlight | undefined {
+  return getCopy(locale).highlights.items.find((item) => item.slug === slug);
+}
+
+export function highlightSlugs() {
+  return en.highlights.items.map((item) => item.slug);
 }

@@ -23,6 +23,17 @@ export const en: Copy = {
     meta: ["You Run Your Business", "We Run Your Marketing"],
     rail: "New projects open",
     slogan: "Moving forward with indigo",
+    ticker: [
+      "build your personal brand",
+      "huge reach",
+      "be the standard",
+      "built to be seen",
+      "no noise",
+      "pure brand",
+      "stand out",
+      "get chosen",
+      "build a brand they remember",
+    ],
     lines: ["Moving", "Forward", "with indigo!"],
     line: "When the logo, the words, the pack, and the posts disagree, the next person stops. Indigo makes them move together.",
     marks: [
@@ -86,6 +97,66 @@ export const en: Copy = {
       {
         title: "Event visual design",
         line: "In the room they decide in a glance. If the wall and the handout disagree, they leave unsure.",
+      },
+    ],
+  },
+  highlights: {
+    heading: "What has to look like one brand",
+    intro:
+      "Five pieces people meet first. Hover a card to see the work.",
+    read: "View work",
+    back: "All design",
+    work: "Selected work",
+    items: [
+      {
+        slug: "branding-design",
+        title: "Branding design",
+        post: "The logo, the card, and the site look like three companies until one mark holds them.",
+        tone: "primary",
+        detail: [
+          "Branding design is the mark and the system around it. The name, the colour, the type, and the first pieces a client holds have to agree.",
+          "Indigo builds that system so the next card, the next deck, and the next page still look like the same company.",
+        ],
+      },
+      {
+        slug: "social-media-design",
+        title: "Social media design",
+        post: "The feed is the first meeting. The artwork has to look like a brand they would trust.",
+        tone: "success",
+        detail: [
+          "Social media design is the artwork people meet in the feed. A post that does not look like the brand asks them to start over.",
+          "Each frame carries the same mark, the same voice, and a crop that still reads on a phone.",
+        ],
+      },
+      {
+        slug: "poster-design",
+        title: "Poster design",
+        post: "A poster has one glance. If the offer is not clear in that glance, it is decoration.",
+        tone: "info",
+        detail: [
+          "Poster design is made for a wall, a window, or a feed that is already moving. The name and the offer have to land before the reader walks on.",
+          "Type, crop, and colour are set for that distance, then the files are prepared so the printed piece matches the proof.",
+        ],
+      },
+      {
+        slug: "billboard-design",
+        title: "Billboard design",
+        post: "From the road they give it a second. The name and the promise have to survive that second.",
+        tone: "warning",
+        detail: [
+          "Billboard design is read at speed. Extra words disappear. The mark, one line, and a colour that holds at distance are the whole piece.",
+          "Indigo draws it for the road first, then checks that the same promise still works when it is printed large.",
+        ],
+      },
+      {
+        slug: "printing-design",
+        title: "Printing design",
+        post: "It can look finished on a screen and fail on paper. Print has to match what they already saw.",
+        tone: "danger",
+        detail: [
+          "Printing design is the file a printer can run. Colour, crop, and type have to survive paper, vinyl, and the way the piece is actually held.",
+          "The printed work uses the same system as the screen, so the card, the poster, and the pack still look like one brand.",
+        ],
       },
     ],
   },

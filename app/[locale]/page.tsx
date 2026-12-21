@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Archivo_Black } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -11,6 +12,7 @@ import { StartLink } from "@/components/start-link";
 import { Button } from "@/components/ui/button";
 import { StudyList } from "@/components/study-list";
 import { getCopy } from "@/lib/copy";
+import { highlightImages } from "@/lib/highlights";
 import { isLocale } from "@/lib/locale";
 
 const display = Archivo_Black({
@@ -103,35 +105,74 @@ export default async function HomePage({
       </section>
 
       <Reveal>
-        <section className="px-5 py-20 md:px-8 md:py-28">
-          <h2 className="text-3xl tracking-tight md:text-5xl" data-ink="editorial">
-            {copy.services.heading}
+        <section id="highlights" className="highlight-section px-5 py-20 md:px-[7.8vw] md:py-28">
+          <h2 className="highlight-heading text-3xl tracking-tight md:text-5xl" data-ink="editorial">
+            {copy.highlights.heading}
           </h2>
-          <p className="mt-4 max-w-xl text-lg text-foreground/75" data-ink="lovely">
-            {copy.services.intro}
+          <p className="highlight-intro mt-4 text-lg text-foreground/75" data-ink="lovely">
+            {copy.highlights.intro}
           </p>
-          <ol className="mt-12 grid gap-4 md:grid-cols-3">
-            {copy.services.items.map((item, index) => (
-              <li key={item.title} className="rounded-3xl border border-border bg-card p-6">
-                <span className="text-sm tabular-nums text-foreground/50" data-ink="print">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-8 text-xl tracking-tight" data-ink={cardInks[index % cardInks.length]}>
-                  {item.title}
-                </h3>
-                <p className="mt-3 text-foreground/80" data-ink={cardInks[(index + 3) % cardInks.length]}>
-                  {item.line}
-                </p>
-              </li>
-            ))}
-          </ol>
+          <ul className="highlight-grid">
+            {copy.highlights.items.map((item, index) => {
+              const preview = highlightImages[item.slug]?.[0];
+              return (
+                <li key={item.slug}>
+                  <Link
+                    href={`/${locale}/services/${item.slug}`}
+                    className="highlight-card"
+                    data-tone={item.tone}
+                  >
+                    <span className="highlight-index">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="highlight-post">{item.post}</span>
+                    <span className="highlight-foot">
+                      <span className="highlight-title">{item.title}</span>
+                      <span className="highlight-read">{copy.highlights.read}</span>
+                    </span>
+                    {preview ? (
+                      <span className="highlight-photo" aria-hidden="true">
+                        <span className="highlight-photo-frame">
+                          <Image
+                            src={preview}
+                            alt=""
+                            fill
+                            sizes="180px"
+                            className="object-cover"
+                          />
+                        </span>
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       </Reveal>
 
-      <section className="bg-primary px-5 py-20 text-primary-foreground md:px-8 md:py-28">
-        <p className="slogan max-w-5xl" data-ink="print">
-          {copy.hero.slogan}
-        </p>
+      <section className="brand-ticker" aria-label={copy.hero.ticker.join(". ")}>
+        <div className="brand-ticker-track" aria-hidden="true">
+          {[0, 1].map((copyIndex) => (
+            <div className="brand-ticker-group" key={copyIndex}>
+              {[...copy.hero.ticker, ...copy.hero.ticker, ...copy.hero.ticker].map(
+                (phrase, index) => (
+                  <span className="brand-ticker-item" key={`${copyIndex}-${phrase}-${index}`}>
+                    <span>{phrase}</span>
+                    <span className="brand-ticker-logo">
+                      <Image
+                        src="/portfolio/logo-3-light.png"
+                        alt=""
+                        width={2000}
+                        height={2000}
+                      />
+                    </span>
+                  </span>
+                ),
+              )}
+            </div>
+          ))}
+        </div>
       </section>
 
       <Reveal>

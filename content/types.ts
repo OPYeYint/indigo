@@ -5,6 +5,16 @@ export type Service = {
   line: string;
 };
 
+export type HighlightTone = "primary" | "success" | "info" | "warning" | "danger";
+
+export type Highlight = {
+  slug: string;
+  title: string;
+  post: string;
+  detail: string[];
+  tone: HighlightTone;
+};
+
 export type Study = {
   slug: string;
   name: string;
@@ -39,6 +49,7 @@ export type Copy = {
     meta: [string, string];
     rail: string;
     slogan: string;
+    ticker: string[];
     lines: [string, string, string];
     line: string;
     marks: string[];
@@ -50,6 +61,14 @@ export type Copy = {
     heading: string;
     intro: string;
     items: Service[];
+  };
+  highlights: {
+    heading: string;
+    intro: string;
+    read: string;
+    back: string;
+    work: string;
+    items: Highlight[];
   };
   homeWork: {
     heading: string;
