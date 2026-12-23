@@ -56,7 +56,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
       className={cn(
         "site-header sticky top-0 z-40 transition-colors duration-300",
         workRoom
-          ? "border-b border-white/10 bg-[#0b0c10]/94 text-white backdrop-blur-md"
+          ? "border-b border-white/18 bg-[#130d1f]/55 text-white backdrop-blur-xl"
           : (solid || open) &&
             "border-b border-border bg-background/92 backdrop-blur-md",
       )}
@@ -126,7 +126,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
           className={cn(
             "border-t px-5 py-4 md:hidden",
             workRoom
-              ? "border-white/10 bg-[#0f1016] text-white"
+              ? "border-white/15 bg-[#130d1f]/92 text-white backdrop-blur-xl"
               : "border-border bg-background text-foreground",
           )}
         >

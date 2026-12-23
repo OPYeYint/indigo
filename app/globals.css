@@ -1433,7 +1433,10 @@
 }
 
 .page-loader.is-dark {
-  background: #0b0c10;
+  background:
+    radial-gradient(ellipse 80% 55% at 8% 0%, rgba(65, 0, 209, 0.55) 0%, transparent 58%),
+    radial-gradient(ellipse 70% 50% at 100% 100%, rgba(65, 0, 209, 0.34) 0%, transparent 55%),
+    #130d1f;
   color: #f4f5f8;
 }
 

@@ -4,7 +4,6 @@ export type RoomPiece = {
   title: string;
   category: string;
   cover: string;
-  count: number;
 };
 
 export type WorkRoomApi = {
@@ -15,6 +14,24 @@ export type WorkRoomApi = {
   stepBack: () => void;
   openFocused: () => void;
 };
+
+type RoomHooks = {
+  onReady: () => void;
+  onFail: () => void;
+  onFocus: (focused: boolean) => void;
+  onOpen: (index: number) => void;
+  placePill: (x: number | null, y: number | null, interactive: boolean) => void;
+};
+
+type RoomLife = { dead: boolean };
+
+function isRoomHooks(value: unknown): value is RoomHooks {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as RoomHooks).placePill === "function"
+  );
+}
 
 type Slot = {
   piece: number;
@@ -75,7 +92,7 @@ function sameSlot(a: Slot, b: Slot) {
 
 const MAX_W = 1.62;
 const MAX_H = 2.12;
-const WALL = 0x101116;
+const WALL = 0x1a0f33;
 
 function optimizedSrc(src: string) {
   return `/_next/image?url=${encodeURIComponent(src)}&w=1920&q=90`;
@@ -102,8 +119,8 @@ function paintFallback(title: string) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
   const grad = ctx.createLinearGradient(0, 0, 1200, 1600);
-  grad.addColorStop(0, "#1d1a2e");
-  grad.addColorStop(1, "#121318");
+  grad.addColorStop(0, "#2a1848");
+  grad.addColorStop(1, "#130d1f");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#f4f5f8";
@@ -131,14 +148,7 @@ async function readFonts() {
   await (document.fonts?.ready ?? Promise.resolve());
   const host = document.querySelector("[data-locale]") ?? document.body;
   const sans = fontList(getComputedStyle(host).fontFamily);
-  const probe = document.createElement("span");
-  probe.style.fontFamily = "var(--font-geist-mono), ui-monospace, monospace";
-  probe.style.position = "absolute";
-  probe.style.opacity = "0";
-  document.body.append(probe);
-  const mono = fontList(getComputedStyle(probe).fontFamily);
-  probe.remove();
-  return { sans, mono };
+  return { sans };
 }
 
 function fitText(
@@ -162,10 +172,7 @@ function fitText(
 function drawPlaque(
   title: string,
   category: string,
-  count: number,
-  photos: string,
   sans: string,
-  mono: string,
   isMyanmar: boolean,
 ) {
   const canvas = document.createElement("canvas");
@@ -177,10 +184,7 @@ function drawPlaque(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  const displayTitle = isMyanmar ? title : title.toUpperCase();
-  const rawMeta =
-    category && category !== title ? `${category}  ·  ${count} ${photos}` : `${count} ${photos}`;
-  const displayMeta = isMyanmar ? rawMeta : rawMeta.toUpperCase();
+  const showCategory = Boolean(category && category !== title);
 
   ctx.save();
   ctx.shadowColor = "rgba(0, 0, 0, 0.82)";
@@ -188,13 +192,15 @@ function drawPlaque(
   ctx.shadowOffsetY = 4;
 
   ctx.fillStyle = "#f4f5f8";
-  fitText(ctx, displayTitle, 940, isMyanmar ? 56 : 64, 28, sans, "700");
-  ctx.fillText(displayTitle, 512, 108);
+  fitText(ctx, title, 940, isMyanmar ? 56 : 60, 28, sans, "700");
+  ctx.fillText(title, 512, showCategory ? 108 : 140);
 
-  ctx.shadowBlur = 12;
-  ctx.fillStyle = "#f8f234";
-  fitText(ctx, displayMeta, 920, isMyanmar ? 28 : 30, 18, mono, "600");
-  ctx.fillText(displayMeta, 512, 182);
+  if (showCategory) {
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "rgba(244, 245, 248, 0.72)";
+    fitText(ctx, category, 920, isMyanmar ? 28 : 30, 18, sans, "600");
+    ctx.fillText(category, 512, 182);
+  }
   ctx.restore();
 
   return canvas;
@@ -259,7 +265,7 @@ function createConcreteCanvases() {
   const cellH = size / rows;
 
   // Base architectural dark concrete tone
-  aCtx.fillStyle = "#23252b";
+  aCtx.fillStyle = "#2a2238";
   aCtx.fillRect(0, 0, size, size);
   bCtx.fillStyle = "#888888";
   bCtx.fillRect(0, 0, size, size);
@@ -272,9 +278,9 @@ function createConcreteCanvases() {
       const x = col * cellW;
       const y = row * cellH;
       const shift = Math.round((rand() - 0.5) * 14);
-      const baseR = 35 + shift;
-      const baseG = 37 + shift;
-      const baseB = 43 + shift;
+      const baseR = 42 + shift;
+      const baseG = 32 + shift;
+      const baseB = 58 + shift;
       aCtx.fillStyle = `rgb(${baseR}, ${baseG}, ${baseB})`;
       aCtx.fillRect(x, y, cellW, cellH);
 
@@ -289,7 +295,7 @@ function createConcreteCanvases() {
         const rad = 42 + rand() * 110;
         const bright = rand() > 0.48;
         const grad = aCtx.createRadialGradient(cx, cy, 4, cx, cy, rad);
-        grad.addColorStop(0, bright ? "rgba(72, 76, 86, 0.14)" : "rgba(10, 11, 14, 0.2)");
+        grad.addColorStop(0, bright ? "rgba(92, 68, 138, 0.18)" : "rgba(16, 10, 28, 0.24)");
         grad.addColorStop(1, "rgba(0, 0, 0, 0)");
         aCtx.fillStyle = grad;
         aCtx.fillRect(x, y, cellW, cellH);
@@ -304,11 +310,11 @@ function createConcreteCanvases() {
       // Subtle architectural form-tie dimples (2 per panel)
       const tieY = y + cellH * 0.5;
       for (const tx of [x + cellW * 0.22, x + cellW * 0.78]) {
-        aCtx.fillStyle = "rgba(8, 9, 12, 0.52)";
+        aCtx.fillStyle = "rgba(14, 8, 24, 0.52)";
         aCtx.beginPath();
         aCtx.arc(tx, tieY, 4.2, 0, Math.PI * 2);
         aCtx.fill();
-        aCtx.strokeStyle = "rgba(95, 100, 112, 0.22)";
+        aCtx.strokeStyle = "rgba(128, 98, 176, 0.24)";
         aCtx.lineWidth = 1;
         aCtx.beginPath();
         aCtx.arc(tx + 0.8, tieY + 0.8, 4.4, 0, Math.PI * 2);
@@ -334,9 +340,9 @@ function createConcreteCanvases() {
     const n = (rand() - 0.5) * 18;
     const coarse = rand() < 0.012 ? -18 - rand() * 14 : 0;
     const delta = n + coarse;
-    aData[i] = Math.max(8, Math.min(255, aData[i] + delta));
-    aData[i + 1] = Math.max(9, Math.min(255, aData[i + 1] + delta));
-    aData[i + 2] = Math.max(12, Math.min(255, aData[i + 2] + delta * 1.04));
+    aData[i] = Math.max(10, Math.min(255, aData[i] + delta * 0.92));
+    aData[i + 1] = Math.max(8, Math.min(255, aData[i + 1] + delta * 0.72));
+    aData[i + 2] = Math.max(16, Math.min(255, aData[i + 2] + delta * 1.12));
 
     const bVal = Math.max(0, Math.min(255, bData[i] + n * 2.1 + coarse * 2.8));
     bData[i] = bVal;
@@ -357,7 +363,7 @@ function createConcreteCanvases() {
     const px = rand() * size;
     const py = rand() * size;
     const pr = 0.7 + rand() * 2.1;
-    aCtx.fillStyle = `rgba(6, 7, 10, ${0.32 + rand() * 0.4})`;
+    aCtx.fillStyle = `rgba(12, 8, 22, ${0.32 + rand() * 0.4})`;
     aCtx.beginPath();
     aCtx.arc(px, py, pr, 0, Math.PI * 2);
     aCtx.fill();
@@ -371,9 +377,9 @@ function createConcreteCanvases() {
   // Crisp recessed panel seam joints (horizontal & vertical concrete block grid)
   for (let c = 0; c < cols; c += 1) {
     const x = Math.round(c * cellW);
-    aCtx.fillStyle = "rgba(5, 6, 8, 0.85)";
+    aCtx.fillStyle = "rgba(10, 6, 18, 0.85)";
     aCtx.fillRect(x, 0, 3, size);
-    aCtx.fillStyle = "rgba(86, 92, 104, 0.22)";
+    aCtx.fillStyle = "rgba(118, 88, 168, 0.24)";
     aCtx.fillRect(x + 3, 0, 1.5, size);
 
     bCtx.fillStyle = "rgb(14, 14, 14)";
@@ -386,9 +392,9 @@ function createConcreteCanvases() {
   }
   for (let r = 0; r < rows; r += 1) {
     const y = Math.round(r * cellH);
-    aCtx.fillStyle = "rgba(5, 6, 8, 0.85)";
+    aCtx.fillStyle = "rgba(10, 6, 18, 0.85)";
     aCtx.fillRect(0, y, size, 3);
-    aCtx.fillStyle = "rgba(86, 92, 104, 0.22)";
+    aCtx.fillStyle = "rgba(118, 88, 168, 0.24)";
     aCtx.fillRect(0, y + 3, size, 1.5);
 
     bCtx.fillStyle = "rgb(14, 14, 14)";
@@ -484,16 +490,16 @@ function galleryFloor(anisotropy: number) {
   if (!ctx) return canvasTexture(canvas, anisotropy);
   const center = size / 2;
   const gradient = ctx.createRadialGradient(center, center, size * 0.08, center, center, size * 0.5);
-  gradient.addColorStop(0, "#101116");
-  gradient.addColorStop(0.32, "#14161c");
-  gradient.addColorStop(0.46, "#22252e");
-  gradient.addColorStop(0.68, "#1b1d25");
-  gradient.addColorStop(1, "#121318");
+  gradient.addColorStop(0, "#1a1030");
+  gradient.addColorStop(0.32, "#22143c");
+  gradient.addColorStop(0.46, "#341c58");
+  gradient.addColorStop(0.68, "#24143f");
+  gradient.addColorStop(1, "#160e28");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, size, size);
 
   // Subtle radial concrete expansion joints
-  ctx.strokeStyle = "rgba(6, 7, 10, 0.45)";
+  ctx.strokeStyle = "rgba(18, 10, 32, 0.5)";
   ctx.lineWidth = 1.5;
   for (let i = 0; i < 36; i += 1) {
     const angle = (i / 36) * Math.PI * 2;
@@ -528,7 +534,7 @@ function ceilingMap(anisotropy: number) {
   canvas.height = 1024;
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvasTexture(canvas, anisotropy);
-  ctx.fillStyle = "#0c0d11";
+  ctx.fillStyle = "#160f24";
   ctx.fillRect(0, 0, 1024, 1024);
 
   // Subtle architectural lighting track ring
@@ -546,7 +552,7 @@ function ceilingMap(anisotropy: number) {
     const glow = ctx.createRadialGradient(x, y, 1.5, x, y, 42);
     glow.addColorStop(0, "rgba(255, 250, 238, 0.92)");
     glow.addColorStop(0.24, "rgba(235, 232, 255, 0.28)");
-    glow.addColorStop(1, "rgba(46, 0, 148, 0)");
+    glow.addColorStop(1, "rgba(65, 0, 209, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(x, y, 42, 0, Math.PI * 2);
@@ -722,17 +728,20 @@ function liveContext(canvas: HTMLCanvasElement) {
 export async function createWorkRoom(
   canvas: HTMLCanvasElement,
   pieces: RoomPiece[],
-  photosWord: string,
-  hooks: {
-    onReady: () => void;
-    onFail: () => void;
-    onFocus: (focused: boolean) => void;
-    onOpen: (index: number) => void;
-    placePill: (x: number | null, y: number | null, interactive: boolean) => void;
-  },
-  life: { dead: boolean },
-  isMyanmar = false,
+  hooksOrPhotos: RoomHooks | string,
+  lifeOrHooks: RoomLife | RoomHooks,
+  isMyanmarOrLife: boolean | RoomLife = false,
+  maybeMyanmar = false,
 ): Promise<WorkRoomApi | null> {
+  const legacy = typeof hooksOrPhotos === "string";
+  const hooks = (legacy ? lifeOrHooks : hooksOrPhotos) as RoomHooks;
+  const life = (legacy ? isMyanmarOrLife : lifeOrHooks) as RoomLife;
+  const isMyanmar = legacy ? maybeMyanmar : Boolean(isMyanmarOrLife);
+  if (!isRoomHooks(hooks) || !life || typeof life !== "object") {
+    if (isRoomHooks(hooks)) hooks.onFail();
+    return null;
+  }
+  const placePill = hooks.placePill.bind(hooks);
   const stage = canvas.parentElement;
   if (!stage || pieces.length === 0) {
     hooks.onFail();
@@ -748,7 +757,7 @@ export async function createWorkRoom(
   await Promise.all([readFonts(), ...loads]);
   if (life.dead) return null;
 
-  const fonts = await readFonts().catch(() => ({ sans: "sans-serif", mono: "monospace" }));
+  const fonts = await readFonts().catch(() => ({ sans: "sans-serif" }));
   if (life.dead) return null;
 
   await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
@@ -782,7 +791,7 @@ export async function createWorkRoom(
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(WALL);
-  scene.fog = new THREE.Fog(WALL, 22, 52);
+  scene.fog = new THREE.Fog(WALL, 18, 46);
 
   const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 100);
   const geometries = new Set<THREE.BufferGeometry>();
@@ -806,7 +815,7 @@ export async function createWorkRoom(
   };
 
   // Studio architectural lighting: cool top fill + subtle indigo floor bounce
-  const hemi = new THREE.HemisphereLight(0xe4e8f6, 0x1b1138, 0.82);
+  const hemi = new THREE.HemisphereLight(0xe8e4ff, 0x2a1460, 0.9);
   scene.add(hemi);
 
   const dirA = new THREE.DirectionalLight(0xfff7ec, 0.88);
@@ -822,7 +831,7 @@ export async function createWorkRoom(
   scene.add(galleryLight);
 
   // Subtle indigo ambient fill light in the corridor center for brand cohesion
-  const indigoFill = new THREE.PointLight(0x3a17b8, 2.4, 22, 1.8);
+  const indigoFill = new THREE.PointLight(0x4100d1, 4.2, 26, 1.6);
   scene.add(indigoFill);
 
   const band = (radius: number, y: number, height: number, color: number, side: THREE.Side) => {
@@ -857,10 +866,10 @@ export async function createWorkRoom(
   scene.add(innerWall);
 
   // Dark anodized steel baseboard & shadow-gap ceiling trim
-  band(R - 0.015, 0.045, 0.08, 0x090a0d, THREE.BackSide);
-  band(RIN + 0.015, 0.045, 0.08, 0x090a0d, THREE.FrontSide);
-  band(R - 0.02, 6.32, 0.08, 0x0b0c10, THREE.BackSide);
-  band(RIN + 0.02, 6.32, 0.08, 0x0b0c10, THREE.FrontSide);
+  band(R - 0.015, 0.045, 0.08, 0x120c1c, THREE.BackSide);
+  band(RIN + 0.015, 0.045, 0.08, 0x120c1c, THREE.FrontSide);
+  band(R - 0.02, 6.32, 0.08, 0x130d1f, THREE.BackSide);
+  band(RIN + 0.02, 6.32, 0.08, 0x130d1f, THREE.FrontSide);
 
   const floor = track(
     new THREE.Mesh(
@@ -879,7 +888,7 @@ export async function createWorkRoom(
   const court = track(
     new THREE.Mesh(
       new THREE.CircleGeometry(RIN - 0.08, 140),
-      new THREE.MeshStandardMaterial({ color: 0x0f1015, roughness: 0.85, metalness: 0.1 }),
+      new THREE.MeshStandardMaterial({ color: 0x1a1030, roughness: 0.85, metalness: 0.1 }),
     ),
   );
   court.rotation.x = -Math.PI / 2;
@@ -891,7 +900,7 @@ export async function createWorkRoom(
     const ring = track(
       new THREE.Mesh(
         new THREE.RingGeometry(radius - 0.012, radius + 0.012, 256),
-        new THREE.MeshBasicMaterial({ color: 0x3b18a8, side: THREE.DoubleSide, fog: true }),
+        new THREE.MeshBasicMaterial({ color: 0x4100d1, side: THREE.DoubleSide, fog: true }),
       ),
     );
     ring.rotation.x = -Math.PI / 2;
@@ -920,7 +929,7 @@ export async function createWorkRoom(
   });
   const labelTextures = pieces.map((piece) => {
     const texture = canvasTexture(
-      drawPlaque(piece.title, piece.category, piece.count, photosWord, fonts.sans, fonts.mono, isMyanmar),
+      drawPlaque(piece.title, piece.category, fonts.sans, isMyanmar),
       anisotropy,
     );
     texture.premultiplyAlpha = false;
@@ -930,20 +939,20 @@ export async function createWorkRoom(
   labelTextures.forEach((texture) => textures.add(texture));
 
   // Shared PBR materials for the bolted matte-black metal frames & lighting effects
-  const frameMaterial = createBrushedMetalMaterial(anisotropy, "#15161b", 0.72, 0.36);
+  const frameMaterial = createBrushedMetalMaterial(anisotropy, "#1a1424", 0.72, 0.36);
   const grooveMaterial = new THREE.MeshStandardMaterial({
-    color: 0x07080a,
+    color: 0x100c18,
     metalness: 0.4,
     roughness: 0.75,
   });
-  const rabbetMaterial = createBrushedMetalMaterial(anisotropy, "#21232b", 0.78, 0.3);
+  const rabbetMaterial = createBrushedMetalMaterial(anisotropy, "#241c32", 0.78, 0.3);
   const rivetMaterial = new THREE.MeshStandardMaterial({
     color: 0x525766,
     metalness: 0.92,
     roughness: 0.24,
   });
   const rivetCollarMaterial = new THREE.MeshStandardMaterial({
-    color: 0x090a0d,
+    color: 0x120c1c,
     metalness: 0.5,
     roughness: 0.6,
   });
@@ -1297,7 +1306,7 @@ export async function createWorkRoom(
     aim = "walk";
     focusedSlot = null;
     hooks.onFocus(false);
-    hooks.placePill(null, null, false);
+    placePill(null, null, false);
     startGlide(walkPose(pose.th + offset()), "back");
   };
 
@@ -1325,7 +1334,7 @@ export async function createWorkRoom(
 
   const placeFocusedPill = (clientX?: number, clientY?: number) => {
     if (aim !== "focus" || glide || !focusedSlot) {
-      hooks.placePill(null, null, false);
+      placePill(null, null, false);
       return;
     }
     const small = smallScreen();
@@ -1337,18 +1346,18 @@ export async function createWorkRoom(
       projected.y -= 0.08;
       projected.project(camera);
       if (projected.z > 1) {
-        hooks.placePill(null, null, true);
+        placePill(null, null, true);
         return;
       }
       const rect = canvas.getBoundingClientRect();
-      hooks.placePill(
+      placePill(
         rect.left + (projected.x * 0.5 + 0.5) * rect.width,
         rect.top + (-projected.y * 0.5 + 0.5) * rect.height,
         true,
       );
       return;
     }
-    hooks.placePill(clientX ?? null, clientY ?? null, false);
+    placePill(clientX ?? null, clientY ?? null, false);
   };
 
   const update = (dt: number, now: number) => {
@@ -1471,9 +1480,9 @@ export async function createWorkRoom(
     stage.style.cursor = slot ? "pointer" : "grab";
     if (smallScreen()) return;
     if (aim === "focus" && !glide && slot && focusedSlot && sameSlot(slot, focusedSlot)) {
-      hooks.placePill(event.clientX, event.clientY, false);
+      placePill(event.clientX, event.clientY, false);
     } else if (aim !== "focus" || glide) {
-      hooks.placePill(null, null, false);
+      placePill(null, null, false);
     }
   };
 
@@ -1549,7 +1558,7 @@ export async function createWorkRoom(
     setActive(on: boolean) {
       active = on;
       if (!on) {
-        hooks.placePill(null, null, false);
+        placePill(null, null, false);
         return;
       }
       last = performance.now();

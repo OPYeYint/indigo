@@ -82,7 +82,7 @@ export function WorkGallery({
 
   useLayoutEffect(() => {
     setReady(false);
-  }, [pieceKey, copy.photos, canvasEpoch, locale]);
+  }, [pieceKey, canvasEpoch, locale]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -93,44 +93,43 @@ export function WorkGallery({
     (async () => {
       const { createWorkRoom } = await import("@/components/work-room");
       if (life.dead) return;
+      const hooks = {
+        onReady: () => {
+          if (!life.dead) setReady(true);
+        },
+        onFail: () => {
+          if (life.dead) return;
+          setFailed(true);
+          setView("list");
+          viewRef.current = "list";
+        },
+        onFocus: (isFocused: boolean) => {
+          if (!life.dead) setFocused(isFocused);
+        },
+        onOpen: (index: number) => {
+          if (!life.dead) openRef.current(index);
+        },
+        placePill: (x: number | null, y: number | null, interactive: boolean) => {
+          const pill = pillRef.current;
+          if (!pill) return;
+          if (x == null || y == null || viewRef.current !== "gallery") {
+            hidePill(pill);
+            return;
+          }
+          pill.style.opacity = "1";
+          pill.style.pointerEvents = interactive ? "auto" : "none";
+          pill.style.left = `${x}px`;
+          pill.style.top = `${y}px`;
+        },
+      };
       api = await createWorkRoom(
         canvas,
         pieces.map((piece) => ({
           title: piece.title,
           category: piece.category,
           cover: piece.images[0] ?? "",
-          count: piece.images.length,
         })),
-        copy.photos,
-        {
-          onReady: () => {
-            if (!life.dead) setReady(true);
-          },
-          onFail: () => {
-            if (life.dead) return;
-            setFailed(true);
-            setView("list");
-            viewRef.current = "list";
-          },
-          onFocus: (isFocused) => {
-            if (!life.dead) setFocused(isFocused);
-          },
-          onOpen: (index) => {
-            if (!life.dead) openRef.current(index);
-          },
-          placePill: (x, y, interactive) => {
-            const pill = pillRef.current;
-            if (!pill) return;
-            if (x == null || y == null || viewRef.current !== "gallery") {
-              hidePill(pill);
-              return;
-            }
-            pill.style.opacity = "1";
-            pill.style.pointerEvents = interactive ? "auto" : "none";
-            pill.style.left = `${x}px`;
-            pill.style.top = `${y}px`;
-          },
-        },
+        hooks,
         life,
         locale === "my",
       );
@@ -159,7 +158,7 @@ export function WorkGallery({
       api?.destroy();
       roomRef.current = null;
     };
-  }, [pieceKey, copy.photos, canvasEpoch, locale]);
+  }, [pieceKey, canvasEpoch, locale]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -257,10 +256,7 @@ export function WorkGallery({
           <div className={styles.editorialWrap}>
             <div className={styles.editorialHeader}>
               <div className={styles.editorialHeadingGroup}>
-                <h1 className="slogan max-w-4xl">{copy.heading}</h1>
-                <p className={styles.editorialProjects}>
-                  {pieces.length} {copy.projects}
-                </p>
+                <h1 className={styles.editorialTitlePage}>{copy.heading}</h1>
               </div>
               {failed ? null : (
                 <div className={styles.toggle} role="group" aria-label={copy.heading}>
@@ -290,16 +286,12 @@ export function WorkGallery({
                     </span>
                     <span className={styles.editorialMeta}>
                       <span className={styles.editorialRow}>
-                        <span className={styles.editorialIndex}>{String(index + 1).padStart(2, "0")}</span>
                         <span className={styles.editorialTitle}>{item.title}</span>
                         <ArrowRight aria-hidden strokeWidth={1.6} size={15} className={styles.editorialArrow} />
                       </span>
-                      <span className={styles.editorialSub}>
-                        <span>{item.category !== item.title ? item.category : ""}</span>
-                        <span className={styles.editorialCount}>
-                          {item.images.length} {copy.photos}
-                        </span>
-                      </span>
+                      {item.category !== item.title ? (
+                        <span className={styles.editorialSub}>{item.category}</span>
+                      ) : null}
                     </span>
                   </button>
                 </li>
@@ -332,7 +324,6 @@ function Detail({
   onBack: () => void;
 }) {
   const backRef = useRef<HTMLButtonElement>(null);
-  const total = String(piece.images.length).padStart(2, "0");
 
   useEffect(() => {
     backRef.current?.focus();
@@ -347,15 +338,10 @@ function Detail({
         </button>
 
         <div className={styles.detailHead}>
-          <div>
-            {piece.category !== piece.title ? (
-              <p className={styles.editorialKicker}>{piece.category}</p>
-            ) : null}
-            <h1 className="slogan mt-3 max-w-4xl">{piece.title}</h1>
-          </div>
-          <p className={styles.detailSpec}>
-            {piece.images.length} {copy.photos}
-          </p>
+          <h1 className={styles.detailTitle}>{piece.title}</h1>
+          {piece.category !== piece.title ? (
+            <p className={styles.editorialSub}>{piece.category}</p>
+          ) : null}
         </div>
 
         <ul className={styles.plateGrid}>
@@ -370,12 +356,6 @@ function Detail({
                   sizes="(min-width: 1480px) 680px, (min-width: 768px) 46vw, 92vw"
                   className="object-contain"
                 />
-              </div>
-              <div className={styles.plateCaption}>
-                <span>{piece.title}</span>
-                <span>
-                  {String(index + 1).padStart(2, "0")} / {total}
-                </span>
               </div>
             </li>
           ))}
