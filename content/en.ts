@@ -166,19 +166,32 @@ export const en: Copy = {
     all: "All the work",
   },
   steps: {
-    heading: "How a project moves",
+    heading: "How We Work",
+    kicker: "Step",
     items: [
       {
-        title: "Name the reader",
-        line: "We start from who needs to understand you, and what they cannot see yet.",
+        title: "Tell Us About Your Brand",
+        line: "Tell us your industry (e-commerce, food, tech, etc.), your primary color, and the style or vibe you want.",
       },
       {
-        title: "Build one system",
-        line: "Logo, words, pack, print, and posts are designed as one offer.",
+        title: "50% Deposit to Start",
+        line: "Once we confirm your project details, pay 50% upfront to lock in your slot and begin designing.",
       },
       {
-        title: "Send it out",
-        line: "You leave with files you can run, and a way to keep the next piece the same.",
+        title: "First Drafts",
+        line: "You receive watermarked logo drafts.",
+        notes: [
+          "2 options: 5 to 7 business days",
+          "3 or more options: 7 to 10 business days",
+        ],
+      },
+      {
+        title: "Review & Feedback",
+        line: "Look over the drafts, pick your favorite direction, and request your included tweaks.",
+      },
+      {
+        title: "Final Payment & Files",
+        line: "Pay the remaining 50% to receive all final logo files, ready for print and web (PNG, JPG, SVG, PDF, AI).",
       },
     ],
   },

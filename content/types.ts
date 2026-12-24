@@ -77,7 +77,8 @@ export type Copy = {
   };
   steps: {
     heading: string;
-    items: { title: string; line: string }[];
+    kicker: string;
+    items: { title: string; line: string; notes?: string[] }[];
   };
   close: {
     heading: string;

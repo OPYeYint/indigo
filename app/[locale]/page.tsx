@@ -8,6 +8,7 @@ export const instant = false;
 import { HeroTitle } from "@/components/hero-title";
 import { specimenFontClass } from "@/lib/hero-fonts";
 import { Reveal } from "@/components/reveal";
+import { ProjectJourney } from "@/components/project-journey";
 import { StartLink } from "@/components/start-link";
 import { Button } from "@/components/ui/button";
 import { StudyList } from "@/components/study-list";
@@ -21,8 +22,6 @@ const display = Archivo_Black({
   variable: "--font-display",
   display: "swap",
 });
-
-const cardInks = ["lovely", "cartoon", "classic", "cyber", "print", "pen", "editorial", "soft"] as const;
 
 export default async function HomePage({
   params,
@@ -198,26 +197,11 @@ export default async function HomePage({
       </Reveal>
 
       <Reveal>
-        <section className="px-5 pb-8 md:px-8">
-          <h2 className="text-3xl tracking-tight md:text-5xl" data-ink="cyber">
-            {copy.steps.heading}
-          </h2>
-          <ol className="mt-10 grid gap-4 md:grid-cols-3">
-            {copy.steps.items.map((step, index) => (
-              <li key={step.title} className="rounded-3xl border border-border bg-card p-6">
-                <p className="text-sm tabular-nums text-foreground/50" data-ink="print">
-                  {String(index + 1).padStart(2, "0")}
-                </p>
-                <h3 className="mt-6 text-2xl tracking-tight" data-ink={cardInks[(index + 2) % cardInks.length]}>
-                  {step.title}
-                </h3>
-                <p className="mt-3 text-foreground/80" data-ink={cardInks[(index + 5) % cardInks.length]}>
-                  {step.line}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <ProjectJourney
+          locale={locale}
+          copy={copy.steps}
+          startLabel={copy.cta.start}
+        />
       </Reveal>
 
       <Reveal>
