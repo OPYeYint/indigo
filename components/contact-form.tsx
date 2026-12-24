@@ -21,7 +21,7 @@ export function ContactForm({ copy }: { copy: Copy["contact"] }) {
     return (
       <div role="status" className="max-w-xl">
         <h2 className="text-3xl tracking-tight">{copy.successTitle}</h2>
-        <p className="mt-4 text-lg leading-relaxed text-foreground/80">
+        <p className="mt-4 text-lg leading-relaxed">
           {copy.successLine}
         </p>
       </div>

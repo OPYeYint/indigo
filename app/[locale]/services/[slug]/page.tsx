@@ -52,7 +52,7 @@ export default async function HighlightPage({
       </section>
 
       <section className="px-5 py-16 md:px-8 md:py-24">
-        <div className="max-w-2xl space-y-6 text-lg leading-relaxed text-foreground/80">
+        <div className="max-w-2xl space-y-6 text-lg leading-relaxed">
           {item.detail.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -60,7 +60,7 @@ export default async function HighlightPage({
 
         {images.length > 0 ? (
           <div className="mt-16">
-            <h2 className="text-sm text-foreground/55">{copy.highlights.work}</h2>
+            <h2 className="text-sm text-muted-foreground">{copy.highlights.work}</h2>
             <ul className="service-detail-grid">
               {images.map((src, index) => (
                 <li key={src} className="service-detail-frame">

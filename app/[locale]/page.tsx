@@ -108,7 +108,7 @@ export default async function HomePage({
           <h2 className="highlight-heading text-3xl tracking-tight md:text-5xl" data-ink="editorial">
             {copy.highlights.heading}
           </h2>
-          <p className="highlight-intro mt-4 text-lg text-foreground/75" data-ink="lovely">
+          <p className="highlight-intro mt-4 text-lg text-muted-foreground" data-ink="lovely">
             {copy.highlights.intro}
           </p>
           <ul className="highlight-grid">
@@ -181,7 +181,7 @@ export default async function HomePage({
               <h2 className="text-3xl tracking-tight md:text-5xl" data-ink="classic">
                 {copy.homeWork.heading}
               </h2>
-              <p className="mt-4 max-w-xl text-lg text-foreground/75" data-ink="pen">
+              <p className="mt-4 max-w-xl text-lg text-muted-foreground" data-ink="pen">
                 {copy.homeWork.intro}
               </p>
             </div>

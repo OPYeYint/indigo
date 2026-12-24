@@ -53,6 +53,7 @@
   Confirmed palette.
   --neutral-canvas is the page ground.
   --neutral-ink is type, the wordmark, and the statement band.
+  --neutral-muted is secondary type.
   --neutral-surface is cards and photo frames.
   --primary matches the ink. The statement band uses it with white type.
   --accent is the button and the focus ring. Button type is the ink.
@@ -60,6 +61,7 @@
 :root {
   --neutral-canvas: #ffffff;
   --neutral-ink: #2e0094;
+  --neutral-muted: #5c5c5c;
   --neutral-surface: #f2f2f2;
   --primary: #2e0094;
   --accent: #f8f234;
@@ -78,7 +80,7 @@
   --secondary: var(--neutral-canvas);
   --secondary-foreground: var(--neutral-ink);
   --muted: color-mix(in srgb, var(--neutral-ink) 6%, var(--neutral-canvas));
-  --muted-foreground: color-mix(in srgb, var(--neutral-ink) 68%, transparent);
+  --muted-foreground: var(--neutral-muted);
   --accent-foreground: var(--neutral-ink);
   --destructive: #8d2a1a;
   --border: color-mix(in srgb, var(--neutral-ink) 14%, transparent);
@@ -111,7 +113,7 @@
   --secondary: var(--neutral-canvas);
   --secondary-foreground: var(--neutral-ink);
   --muted: color-mix(in srgb, var(--neutral-ink) 6%, var(--neutral-canvas));
-  --muted-foreground: color-mix(in srgb, var(--neutral-ink) 68%, transparent);
+  --muted-foreground: var(--neutral-muted);
   --accent-foreground: var(--neutral-ink);
   --border: color-mix(in srgb, var(--neutral-ink) 14%, transparent);
   --input: color-mix(in srgb, var(--neutral-ink) 22%, transparent);
@@ -536,12 +538,12 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: color-mix(in srgb, #2e0094 68%, transparent);
+  color: var(--muted-foreground);
 }
 
 .hero-picker-hex {
   letter-spacing: 0.06em;
-  color: color-mix(in srgb, #2e0094 48%, transparent);
+  color: var(--muted-foreground);
 }
 
 .hero-picker:not(.has-face) .hero-picker-face {
@@ -643,7 +645,7 @@
   font-weight: 650;
   letter-spacing: 0.14em;
   line-height: 1;
-  color: color-mix(in srgb, var(--neutral-ink) 52%, transparent);
+  color: var(--muted-foreground);
   transition: color 0.15s ease;
 }
 
@@ -768,7 +770,7 @@
   font-size: 0.92rem;
   font-weight: 650;
   line-height: 1.3;
-  color: color-mix(in srgb, var(--neutral-ink) 68%, transparent);
+  color: var(--muted-foreground);
 }
 
 @media (max-width: 719px) {
@@ -1158,7 +1160,7 @@
   font-weight: 650;
   letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--neutral-ink) 52%, transparent);
+  color: var(--muted-foreground);
   text-align: left;
 }
 
@@ -1616,7 +1618,7 @@
 .journey-line,
 .journey-notes {
   margin: 0.65rem 0 0;
-  color: color-mix(in srgb, var(--neutral-ink) 78%, transparent);
+  color: var(--muted-foreground);
   font-size: 1.02rem;
   line-height: 1.55;
 }

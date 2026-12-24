@@ -8,7 +8,7 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: Copy }) {
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="text-primary">Indigo</p>
-          <p className="mt-2 max-w-md text-sm text-foreground/70">{copy.hero.slogan}</p>
+          <p className="mt-2 max-w-md text-sm text-muted-foreground">{copy.hero.slogan}</p>
         </div>
         <nav className="flex gap-5 text-sm" aria-label="Footer">
           <Link href={`/${locale}/work`} className="hover:text-foreground">
@@ -26,7 +26,7 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: Copy }) {
         {copy.hero.marks.map((item, index) => (
           <li key={item} className="inline-flex items-center">
             {index > 0 ? (
-              <span className="px-2.5 text-foreground/35" aria-hidden="true">
+              <span className="px-2.5 text-muted-foreground" aria-hidden="true">
                 •
               </span>
             ) : null}
@@ -34,7 +34,7 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: Copy }) {
           </li>
         ))}
       </ul>
-      <p className="mt-4 max-w-xl text-sm text-foreground/60">{copy.footer.sample}</p>
+      <p className="mt-4 max-w-xl text-sm text-muted-foreground">{copy.footer.sample}</p>
     </footer>
   );
 }

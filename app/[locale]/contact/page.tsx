@@ -29,8 +29,8 @@ export default async function ContactPage({
   return (
     <main className="px-5 py-16 md:px-8 md:py-24">
       <h1 className="slogan max-w-4xl">{copy.contact.title}</h1>
-      <p className="mt-6 max-w-xl text-lg text-foreground/75">{copy.contact.line}</p>
-      <p className="mt-4 max-w-xl text-sm text-foreground/60">{copy.contact.emailNote}</p>
+      <p className="mt-6 max-w-xl text-lg text-muted-foreground">{copy.contact.line}</p>
+      <p className="mt-4 max-w-xl text-sm text-muted-foreground">{copy.contact.emailNote}</p>
       <div className="mt-12">
         <ContactForm copy={copy.contact} />
       </div>

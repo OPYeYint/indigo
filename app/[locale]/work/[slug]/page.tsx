@@ -45,10 +45,10 @@ export default async function StudyPage({
 
   return (
     <main className="px-5 py-16 md:px-8 md:py-24">
-      <p className="text-sm text-foreground/60">{copy.caseStudy.sample}</p>
-      <p className="mt-8 text-sm text-foreground/70">{study.service}</p>
+      <p className="text-sm text-muted-foreground">{copy.caseStudy.sample}</p>
+      <p className="mt-8 text-sm text-muted-foreground">{study.service}</p>
       <h1 className="slogan mt-4 max-w-4xl">{study.name}</h1>
-      <p className="mt-6 max-w-2xl text-xl text-foreground/80">{study.problem}</p>
+      <p className="mt-6 max-w-2xl text-xl">{study.problem}</p>
 
       <div className="mt-12 grid gap-12 md:grid-cols-12">
         <div className="md:col-span-5">
@@ -59,7 +59,7 @@ export default async function StudyPage({
         <div className="space-y-10 md:col-span-6 md:col-start-7">
           {parts.map((part) => (
             <section key={part.label}>
-              <h2 className="text-sm text-foreground/55">{part.label}</h2>
+              <h2 className="text-sm text-muted-foreground">{part.label}</h2>
               <p className="mt-3 text-lg leading-relaxed">{part.text}</p>
             </section>
           ))}

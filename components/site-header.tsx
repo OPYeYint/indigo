@@ -90,7 +90,7 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
                 "text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
                 light
                   ? "text-white/75 hover:text-white aria-[current=page]:text-[var(--accent)]"
-                  : "text-foreground/70 hover:text-foreground aria-[current=page]:text-foreground",
+                  : "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground",
               )}
             >
               {link.label}

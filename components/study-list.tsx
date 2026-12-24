@@ -19,7 +19,7 @@ export function StudyList({
             className="group grid items-center gap-6 py-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] md:grid-cols-[1fr_200px] md:gap-10"
           >
             <span>
-              <span className="block text-sm text-foreground/60" data-ink="cyber">
+              <span className="block text-sm text-muted-foreground" data-ink="cyber">
                 {study.service}
               </span>
               <span
@@ -29,7 +29,7 @@ export function StudyList({
                 {study.name}
               </span>
               <span
-                className="mt-3 block max-w-xl text-base text-foreground/80 md:text-lg"
+                className="mt-3 block max-w-xl text-base md:text-lg"
                 data-ink="pen"
               >
                 {study.problem}
