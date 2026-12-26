@@ -609,6 +609,23 @@
   transform: translateX(0.22rem);
 }
 
+.cta-start.is-contact-open,
+.site-header-cta.is-contact-open {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+.cta-start.is-contact-open svg,
+.site-header-cta.is-contact-open svg {
+  transform: rotate(90deg);
+}
+
+.cta-start.is-contact-open:hover svg,
+.cta-start.is-contact-open:focus-visible svg,
+.site-header-cta.is-contact-open:hover svg,
+.site-header-cta.is-contact-open:focus-visible svg {
+  transform: rotate(90deg);
+}
+
 @keyframes site-header-in {
   from {
     opacity: 0;
@@ -1678,6 +1695,423 @@
   }
 }
 
+.faq {
+  padding: 4.5rem 1.25rem 5rem;
+  background: var(--neutral-canvas);
+  color: var(--neutral-ink);
+}
+
+.faq-heading {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.faq-intro {
+  margin: 1rem 0 0;
+  max-width: 36rem;
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.faq-list {
+  margin: 2.75rem 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--neutral-ink) 18%, transparent);
+}
+
+.faq-item {
+  border-bottom: 1px solid color-mix(in srgb, var(--neutral-ink) 18%, transparent);
+}
+
+.faq-question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.35rem 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: clamp(1.12rem, 2.1vw, 1.45rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: var(--neutral-ink);
+}
+
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.faq-question:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.faq-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--neutral-ink);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.faq-plus {
+  width: 1.15rem;
+  height: 1.15rem;
+  transition: transform 0.22s ease;
+}
+
+.faq-item[open] .faq-toggle {
+  background: var(--primary);
+  color: var(--neutral-canvas);
+}
+
+.faq-item[open] .faq-plus {
+  transform: rotate(45deg);
+}
+
+.faq-answer {
+  margin: 0;
+  max-width: 42rem;
+  padding: 0 3.6rem 1.45rem 0;
+  color: var(--muted-foreground);
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.faq-item[open] .faq-question {
+  padding-bottom: 0.85rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .faq-question:hover .faq-toggle {
+    transform: scale(1.04);
+  }
+}
+
+[data-locale="my"] .faq-heading,
+[data-locale="my"] .faq-question {
+  letter-spacing: 0;
+}
+
+[data-locale="my"] .faq-heading {
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+[data-locale="my"] .faq-intro,
+[data-locale="my"] .faq-answer {
+  line-height: 1.75;
+}
+
+[data-locale="my"] .faq-question {
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+@media (min-width: 768px) {
+  .faq {
+    padding: 6rem 7.8vw 6.5rem;
+  }
+
+  .faq-list {
+    margin-top: 3.25rem;
+  }
+
+  .faq-question {
+    padding: 1.55rem 0;
+  }
+
+  .faq-toggle {
+    width: 2.9rem;
+    height: 2.9rem;
+  }
+}
+
+.contact-close {
+  scroll-margin-top: 5.5rem;
+}
+
+.contact-channels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 36rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.25rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: 1.15rem;
+  background: var(--neutral-canvas);
+  color: var(--neutral-ink);
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.contact-channel-name,
+.contact-channel-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.contact-channel-name {
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.contact-channel-action {
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.contact-channel-logo {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: none;
+  overflow: hidden;
+  border-radius: 0.7rem;
+  background: var(--neutral-canvas);
+}
+
+.contact-channel-logo img {
+  width: 1.7rem;
+  height: 1.7rem;
+  object-fit: contain;
+}
+
+.contact-channel-action svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+a.contact-channel:hover,
+a.contact-channel:focus-visible,
+.contact-channel:hover,
+.contact-channel:focus-visible {
+  background: var(--accent);
+  color: var(--neutral-ink);
+}
+
+a.contact-channel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.contact-sheet-root {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.contact-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgb(46 0 148 / 0.38);
+  cursor: pointer;
+}
+
+.contact-sheet {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 28.5rem);
+  max-height: min(88svh, 40rem);
+  overflow: auto;
+  padding: 0.7rem 1.15rem 1.35rem;
+  border-radius: 1.7rem 1.7rem 0 0;
+  background: var(--neutral-canvas);
+  color: var(--neutral-ink);
+  box-shadow: 0 -18px 50px rgb(46 0 148 / 0.18);
+  animation: contact-sheet-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.contact-sheet--menu {
+  width: min(100%, 28.5rem);
+  padding: 0.65rem 1rem 1.35rem;
+}
+
+.contact-sheet-handle {
+  width: 2.6rem;
+  height: 0.28rem;
+  margin: 0.15rem auto 0.85rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--neutral-ink) 18%, transparent);
+}
+
+.contact-sheet-title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.contact-sheet-line {
+  margin: 0.4rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.contact-icons {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-icons--popover {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.contact-icons--sheet {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.55rem;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 0.15rem 0.1rem 0.35rem;
+  scrollbar-width: none;
+}
+
+.contact-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
+  border-radius: 1rem;
+  background: transparent;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.contact-icons--sheet .contact-icon {
+  width: 3.55rem;
+  height: 3.55rem;
+}
+
+.contact-icon img {
+  width: 2.15rem;
+  height: 2.15rem;
+  object-fit: contain;
+}
+
+a.contact-icon:hover,
+a.contact-icon:focus-visible {
+  background: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  transform: translateY(-1px);
+}
+
+.contact-popover {
+  position: fixed;
+  z-index: 60;
+  overflow: auto;
+  padding: 0.65rem 0.75rem 0.75rem;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--neutral-canvas) 94%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 22px 50px rgb(46 0 148 / 0.16),
+    0 0 0 1px rgb(46 0 148 / 0.06);
+  animation: contact-popover-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: var(--contact-caret-x, 1.5rem) top;
+}
+
+.contact-popover--menu::before {
+  content: "";
+  position: absolute;
+  top: -0.35rem;
+  left: var(--contact-caret-x, 1.5rem);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 0.12rem;
+  background: color-mix(in srgb, var(--neutral-canvas) 94%, transparent);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@media (min-width: 1024px) {
+  .contact-icons--popover {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .contact-icons--popover .contact-icon {
+    width: 3.15rem;
+    height: 3.15rem;
+  }
+}
+
+@keyframes contact-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes contact-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .contact-sheet-root {
+    align-items: flex-end;
+    padding: 0 1.25rem 1.5rem;
+  }
+
+  .contact-sheet {
+    border-radius: 1.7rem;
+    padding: 0.85rem 1.35rem 1.45rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .settle,
   .reveal,
@@ -1699,12 +2133,21 @@
   .hero-action-main svg,
   .cta-start svg,
   .site-header-cta svg,
+  .contact-icon,
+  .contact-sheet,
+  .contact-popover,
   .lang-switch a,
   .highlight-card,
   .highlight-post,
   .highlight-read,
-  .highlight-photo {
+  .highlight-photo,
+  .faq-toggle,
+  .faq-plus {
     transition: none;
+  }
+
+  .faq-question:hover .faq-toggle {
+    transform: none;
   }
 
   .highlight-card:hover,

@@ -12,3 +12,7 @@ export function swapLocale(pathname: string, next: Locale) {
   }
   return `/${next}`;
 }
+
+export function contactHref(locale: Locale) {
+  return `/${locale}#contact`;
+}

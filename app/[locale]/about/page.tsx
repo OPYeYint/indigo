@@ -39,7 +39,7 @@ export default async function AboutPage({
         ))}
       </div>
       <div className="mt-12">
-        <StartLink href={`/${locale}/contact`}>{copy.cta.start}</StartLink>
+        <StartLink>{copy.cta.start}</StartLink>
       </div>
     </main>
   );

@@ -6,7 +6,7 @@ export default function NotFound() {
       <p className="text-sm text-primary">Indigo</p>
       <h1 className="mt-4 text-4xl tracking-tight">This page is not on the site.</h1>
       <p className="mt-4 text-lg">
-        The work, the agency, and the project form are on the home page.
+        The work, the agency, and the contact channels are on the home page.
       </p>
       <div className="mt-8 flex gap-6 text-sm">
         <Link href="/en" className="underline underline-offset-4">

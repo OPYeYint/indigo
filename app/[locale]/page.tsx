@@ -8,6 +8,7 @@ export const instant = false;
 import { HeroTitle } from "@/components/hero-title";
 import { specimenFontClass } from "@/lib/hero-fonts";
 import { Reveal } from "@/components/reveal";
+import { FaqList } from "@/components/faq-list";
 import { ProjectJourney } from "@/components/project-journey";
 import { StartLink } from "@/components/start-link";
 import { Button } from "@/components/ui/button";
@@ -51,7 +52,7 @@ export default async function HomePage({
           <div className="hero-lockup">
             <HeroTitle lines={lines} fonts={specimenFontClass} />
             <div className="hero-actions">
-              <StartLink href={`/${locale}/contact`}>{copy.cta.start}</StartLink>
+              <StartLink>{copy.cta.start}</StartLink>
               <Button
                 nativeButton={false}
                 render={<Link href={`/${locale}/work`} />}
@@ -205,20 +206,9 @@ export default async function HomePage({
       </Reveal>
 
       <Reveal>
-        <section className="px-5 py-16 md:px-8 md:py-24">
-          <div className="rounded-[2rem] bg-primary px-8 py-16 text-primary-foreground md:px-14 md:py-20">
-            <h2 className="max-w-3xl text-4xl tracking-tight md:text-6xl" data-ink="editorial">
-              {copy.close.heading}
-            </h2>
-            <p className="mt-5 max-w-xl text-lg text-primary-foreground/80" data-ink="lovely">
-              {copy.close.line}
-            </p>
-            <div className="mt-8">
-              <StartLink href={`/${locale}/contact`}>{copy.cta.start}</StartLink>
-            </div>
-          </div>
-        </section>
+        <FaqList copy={copy.faqs} />
       </Reveal>
+
     </main>
   );
 }

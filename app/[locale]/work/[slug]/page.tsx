@@ -63,7 +63,7 @@ export default async function StudyPage({
               <p className="mt-3 text-lg leading-relaxed">{part.text}</p>
             </section>
           ))}
-          <StartLink href={`/${locale}/contact`}>{copy.cta.start}</StartLink>
+          <StartLink>{copy.cta.start}</StartLink>
         </div>
       </div>
 

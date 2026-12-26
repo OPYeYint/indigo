@@ -7,7 +7,8 @@ import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import type { Copy } from "@/content/types";
 import type { Locale } from "@/lib/locale";
-import { swapLocale } from "@/lib/locale";
+import { ContactTrigger } from "@/components/contact-sheet";
+import { contactHref, swapLocale } from "@/lib/locale";
 import { cn } from "cn";
 
 export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
@@ -43,10 +44,10 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const links = [
+  const links: { href: string; label: string; contact?: boolean }[] = [
     { href: `/${locale}/work`, label: copy.nav.work },
     { href: `/${locale}/about`, label: copy.nav.about },
-    { href: `/${locale}/contact`, label: copy.nav.contact },
+    { href: contactHref(locale), label: copy.nav.contact, contact: true },
   ];
   const workRoom = pathname === `/${locale}/work`;
   const light = workRoom || (onDark && !solid && !open);
@@ -81,29 +82,40 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
         </Link>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={pathname === link.href ? "page" : undefined}
-              className={cn(
-                "text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
-                light
-                  ? "text-white/75 hover:text-white aria-[current=page]:text-[var(--accent)]"
-                  : "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground",
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {links.map((link) =>
+            link.contact ? (
+              <ContactTrigger
+                key={link.label}
+                className={cn(
+                  "text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
+                  light
+                    ? "text-white/75 hover:text-white"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {link.label}
+              </ContactTrigger>
+            ) : (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={pathname === link.href ? "page" : undefined}
+                className={cn(
+                  "text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
+                  light
+                    ? "text-white/75 hover:text-white aria-[current=page]:text-[var(--accent)]"
+                    : "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground",
+                )}
+              >
+                {link.label}
+              </Link>
+            ),
+          )}
           <LanguageSwitch locale={locale} pathname={pathname} light={light} />
-          <Link
-            href={`/${locale}/contact`}
-            className="site-header-cta inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-sm font-medium text-[var(--neutral-ink)] transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-          >
+          <ContactTrigger className="site-header-cta inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-sm font-medium text-[var(--neutral-ink)] transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
             {copy.cta.start}
             <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
+          </ContactTrigger>
         </nav>
 
         <button
@@ -131,27 +143,37 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
           )}
         >
           <nav className="flex flex-col gap-4" aria-label="Primary">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={pathname === link.href ? "page" : undefined}
-                className={cn(
-                  "text-2xl tracking-tight",
-                  workRoom && "aria-[current=page]:text-[var(--accent)]",
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {links.map((link) =>
+              link.contact ? (
+                <ContactTrigger
+                  key={link.label}
+                  className="text-left text-2xl tracking-tight"
+                  onClick={() => setMenuPath(null)}
+                >
+                  {link.label}
+                </ContactTrigger>
+              ) : (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  className={cn(
+                    "text-2xl tracking-tight",
+                    workRoom && "aria-[current=page]:text-[var(--accent)]",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ),
+            )}
             <LanguageSwitch locale={locale} pathname={pathname} light={workRoom} />
-            <Link
-              href={`/${locale}/contact`}
+            <ContactTrigger
               className="site-header-cta mt-2 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-base text-[var(--neutral-ink)]"
+              onClick={() => setMenuPath(null)}
             >
               {copy.cta.start}
               <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
+            </ContactTrigger>
           </nav>
         </div>
       ) : null}

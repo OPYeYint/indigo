@@ -195,6 +195,37 @@ export const en: Copy = {
       },
     ],
   },
+  faqs: {
+    heading: "FAQs",
+    intro: "A few questions that usually come up before a project starts.",
+    items: [
+      {
+        question: "How long until the first drafts?",
+        answer:
+          "Two logo options take 5 to 7 business days. Three or more options take 7 to 10 business days. You receive watermarked drafts.",
+      },
+      {
+        question: "What do I send before we start?",
+        answer:
+          "Your industry, primary color, and the style or vibe you want. We confirm the project details before any design begins.",
+      },
+      {
+        question: "What does the 50% deposit cover?",
+        answer:
+          "It locks your slot and starts the work. The remaining 50% is due when you receive the final files.",
+      },
+      {
+        question: "How many revision rounds are included?",
+        answer:
+          "After you pick a direction, included tweaks are part of the project. Tell us what should change, and we refine that direction.",
+      },
+      {
+        question: "Which files do I get at the end?",
+        answer:
+          "PNG, JPG, SVG, PDF, and AI, ready for print and web.",
+      },
+    ],
+  },
   close: {
     heading: "If they cannot tell what you do, that is the brief.",
     line: "Tell us who needs to understand you.",
@@ -224,7 +255,17 @@ export const en: Copy = {
   },
   contact: {
     title: "Start a project",
-    line: "Say who needs to understand you, and what they cannot see yet.",
+    line: "Message us on the app you already use.",
+    call: "Call",
+    message: "Message",
+    channels: [
+      { id: "phone", name: "Phone" },
+      { id: "messenger", name: "Messenger" },
+      { id: "facebook", name: "Facebook" },
+      { id: "viber", name: "Viber" },
+      { id: "telegram", name: "Telegram" },
+      { id: "tiktok", name: "TikTok" },
+    ],
     name: "Name",
     email: "Email",
     need: "What do they need to understand?",

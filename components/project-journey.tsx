@@ -57,7 +57,7 @@ export function ProjectJourney({
         </ol>
 
         <div className="journey-cta">
-          <StartLink href={`/${locale}/contact`}>{startLabel}</StartLink>
+          <StartLink>{startLabel}</StartLink>
         </div>
       </div>
     </section>

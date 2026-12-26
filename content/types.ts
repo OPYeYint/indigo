@@ -7,6 +7,14 @@ export type Service = {
 
 export type HighlightTone = "primary" | "success" | "info" | "warning" | "danger";
 
+export type ContactChannelId =
+  | "phone"
+  | "messenger"
+  | "facebook"
+  | "viber"
+  | "telegram"
+  | "tiktok";
+
 export type Highlight = {
   slug: string;
   title: string;
@@ -80,6 +88,11 @@ export type Copy = {
     kicker: string;
     items: { title: string; line: string; notes?: string[] }[];
   };
+  faqs: {
+    heading: string;
+    intro: string;
+    items: { question: string; answer: string }[];
+  };
   close: {
     heading: string;
     line: string;
@@ -106,6 +119,9 @@ export type Copy = {
   contact: {
     title: string;
     line: string;
+    call: string;
+    message: string;
+    channels: { id: ContactChannelId; name: string }[];
     name: string;
     email: string;
     need: string;

@@ -78,7 +78,7 @@ export default async function HighlightPage({
         ) : null}
 
         <div className="mt-12">
-          <StartLink href={`/${locale}/contact`}>{copy.cta.start}</StartLink>
+          <StartLink>{copy.cta.start}</StartLink>
         </div>
       </section>
     </main>

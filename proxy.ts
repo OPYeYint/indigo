@@ -24,6 +24,13 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  if (pathname === `/${segment}/contact`) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${segment}`;
+    url.hash = "contact";
+    return NextResponse.redirect(url);
+  }
+
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-locale", segment);
   return NextResponse.next({ request: { headers: requestHeaders } });
