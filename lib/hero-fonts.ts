@@ -325,9 +325,9 @@ const schibsted = Schibsted_Grotesk({
 
 const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
-  weight: "600",
+  weight: ["500", "600"],
   display: "swap",
-  preload: false,
+  preload: true,
   variable: "--font-face-instrument-sans",
 });
 
@@ -374,8 +374,9 @@ const fraunces = Fraunces({
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
-  preload: false,
+  preload: true,
   variable: "--font-face-instrument-serif",
 });
 

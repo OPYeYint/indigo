@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 export const instant = false;
+import { HeroShowcase } from "@/components/hero-showcase";
 import { HeroTitle } from "@/components/hero-title";
 import { specimenFontClass } from "@/lib/hero-fonts";
 import { Reveal } from "@/components/reveal";
@@ -34,25 +35,33 @@ export default async function HomePage({
         className={`${specimenFontClass} hero-poster`}
       >
         <div className="hero-panel">
-          <p className="hero-kicker hero-note" data-ink="print">
-            {copy.hero.kicker.map((word) => (
-              <span key={word}>{word}</span>
-            ))}
-          </p>
-          <div className="hero-lockup">
-            <HeroTitle lines={copy.hero.lines} fonts={specimenFontClass} />
-            <p className="hero-sub">{copy.hero.line}</p>
-            <div className="hero-actions">
-              <StartLink>{copy.cta.start}</StartLink>
-              <Button
-                nativeButton={false}
-                render={<Link href={`/${locale}/work`} />}
-                className="press hero-action-main h-12 rounded-full px-6 text-base active:scale-[0.98] focus-visible:ring-[var(--accent)]"
-              >
-                {copy.cta.seeWork}
-                <ArrowRight aria-hidden="true" />
-              </Button>
+          <div className="hero-grid">
+            <div className="hero-copy">
+              <p className="hero-kicker hero-note settle settle-1" data-ink="print">
+                {copy.hero.kicker.map((word) => (
+                  <span key={word}>{word}</span>
+                ))}
+              </p>
+              <div className="hero-lockup">
+                <div className="settle settle-2">
+                  <HeroTitle lines={copy.hero.lines} fonts={specimenFontClass} />
+                </div>
+                <p className="hero-sub settle settle-3">{copy.hero.line}</p>
+                <div className="hero-actions settle settle-4">
+                  <StartLink>{copy.cta.start}</StartLink>
+                  <Button
+                    nativeButton={false}
+                    render={<Link href={`/${locale}/work`} />}
+                    className="press hero-action-main h-12 rounded-full px-6 text-base active:scale-[0.98] focus-visible:ring-[var(--accent)]"
+                  >
+                    {copy.cta.seeWork}
+                    <ArrowRight aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
             </div>
+
+            <HeroShowcase locale={locale} />
           </div>
         </div>
 
@@ -67,8 +76,17 @@ export default async function HomePage({
               <path d="M0 62 H1062 C1092 62 1098 54 1116 34 C1138 9 1146 1 1178 1 H1440 V62 Z" />
             </svg>
             <ul className="hero-scan">
-              {copy.hero.scan.map((item) => (
-                <li key={item}>{item}</li>
+              {copy.highlights.items.map((item, index) => (
+                <li key={item.slug}>
+                  {index > 0 ? (
+                    <span className="hero-scan-sep" aria-hidden="true">
+                      /
+                    </span>
+                  ) : null}
+                  <Link href={`/${locale}/services/${item.slug}`}>
+                    {item.title}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>

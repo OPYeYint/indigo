@@ -143,7 +143,11 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
             ),
           )}
           <LanguageSwitch locale={locale} pathname={pathname} light={light} />
-          <ContactTrigger className="site-header-cta inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-sm font-medium text-[var(--neutral-ink)] transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]">
+          <ContactTrigger
+            className={cn(
+              "site-header-cta inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-sm font-medium text-[var(--neutral-ink)] transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]",
+            )}
+          >
             {copy.cta.start}
             <ArrowRight aria-hidden="true" className="size-4" />
           </ContactTrigger>

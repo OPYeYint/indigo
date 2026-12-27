@@ -14,12 +14,15 @@ function graphemes(value: string) {
   return Array.from(value);
 }
 
-export function HeroTitle({ lines, fonts }: { lines: string[]; fonts: string }) {
+export function HeroTitle({
+  lines,
+  fonts,
+}: {
+  lines: string[];
+  fonts: string;
+}) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const litRef = useRef<HTMLElement | null>(null);
-  const previewRef = useRef<HTMLElement | null>(null);
-  const discoveredRef = useRef(false);
-  const previewTimersRef = useRef<number[]>([]);
   const pickerRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const faceRef = useRef<HTMLSpanElement>(null);
@@ -42,10 +45,9 @@ export function HeroTitle({ lines, fonts }: { lines: string[]; fonts: string }) 
     const measure = () => {
       if (!alive) return;
       const chars = [...title.querySelectorAll<HTMLElement>(".hero-char")];
-      const lit = chars.filter((char) => char.classList.contains("is-lit") || char.classList.contains("is-preview"));
+      const lit = chars.filter((char) => char.classList.contains("is-lit"));
       lit.forEach((char) => {
         char.classList.remove("is-lit");
-        char.classList.remove("is-preview");
       });
       chars.forEach((char) => {
         char.style.width = "auto";
@@ -56,7 +58,6 @@ export function HeroTitle({ lines, fonts }: { lines: string[]; fonts: string }) 
       });
       lit.forEach((char) => {
         if (char === litRef.current) char.classList.add("is-lit");
-        if (char === previewRef.current) char.classList.add("is-preview");
       });
     };
     const schedule = () => {
@@ -78,7 +79,6 @@ export function HeroTitle({ lines, fonts }: { lines: string[]; fonts: string }) 
 
   const clear = (el: HTMLElement) => {
     el.classList.remove("is-lit");
-    el.classList.remove("is-preview");
     el.style.fontFamily = "";
     el.style.fontWeight = "";
     el.style.color = "";
@@ -87,24 +87,6 @@ export function HeroTitle({ lines, fonts }: { lines: string[]; fonts: string }) 
     delete el.dataset.colorId;
     delete el.dataset.colorName;
     delete el.dataset.colorHex;
-  };
-
-  const clearPreview = () => {
-    const preview = previewRef.current;
-    if (!preview) return;
-    clear(preview);
-    previewRef.current = null;
-  };
-
-  const stopPreview = () => {
-    previewTimersRef.current.forEach((id) => window.clearTimeout(id));
-    previewTimersRef.current = [];
-    clearPreview();
-  };
-
-  const discover = () => {
-    discoveredRef.current = true;
-    stopPreview();
   };
 
   const drawableFaces = (glyph: string) => {
@@ -117,7 +99,6 @@ export function HeroTitle({ lines, fonts }: { lines: string[]; fonts: string }) 
   };
 
   const light = (el: HTMLElement) => {
-    discover();
     if (litRef.current && litRef.current !== el) clear(litRef.current);
     const face = pickSpecimen(drawableFaces(el.textContent ?? ""), el.dataset.faceId);
     const color = pickSpecimen(specimenColors, el.dataset.colorId);
@@ -258,95 +239,14 @@ export function HeroTitle({ lines, fonts }: { lines: string[]; fonts: string }) 
     return () => window.removeEventListener("scroll", onScroll, { capture: true });
   }, []);
 
-  useEffect(() => {
-    const title = titleRef.current;
-    if (!title || discoveredRef.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let alive = true;
-    let lastIndex = -1;
-
-    const later = (fn: () => void, ms: number) => {
-      const id = window.setTimeout(fn, ms);
-      previewTimersRef.current.push(id);
-    };
-
-    const restPreview = () => {
-      const preview = previewRef.current;
-      if (!preview) return;
-      preview.classList.remove("is-preview");
-      preview.style.fontFamily = "";
-      preview.style.fontWeight = "";
-      preview.style.color = "";
-      delete preview.dataset.faceId;
-      delete preview.dataset.faceName;
-      delete preview.dataset.colorId;
-      delete preview.dataset.colorName;
-      delete preview.dataset.colorHex;
-      previewRef.current = null;
-    };
-
-    const showPreview = () => {
-      if (!alive || discoveredRef.current) return;
-      if (litRef.current) {
-        later(showPreview, 3600);
-        return;
-      }
-
-      const chars = [...title.querySelectorAll<HTMLElement>(".hero-char")];
-      if (chars.length === 0) return;
-
-      let index = Math.floor(Math.random() * chars.length);
-      if (chars.length > 1 && index === lastIndex) index = (index + 1) % chars.length;
-      lastIndex = index;
-
-      const el = chars[index];
-      const latin = /^[\p{Script=Latin}0-9!?.]+$/u.test(el.textContent ?? "");
-      const faces = latin
-        ? specimenFaces.filter((face) => !face.system || document.fonts.check(`16px "${face.system}"`))
-        : [];
-      const face = pickSpecimen(faces);
-      const color = pickSpecimen(specimenColors);
-
-      restPreview();
-      if (face) {
-        el.style.fontFamily = face.family;
-        el.style.fontWeight = String(face.weight);
-        el.dataset.faceId = face.id;
-        el.dataset.faceName = face.name;
-      }
-      el.style.color = color.hex;
-      el.dataset.colorId = color.id;
-      el.dataset.colorName = color.name;
-      el.dataset.colorHex = color.hex;
-      el.classList.add("is-preview");
-      previewRef.current = el;
-
-      later(() => {
-        if (!alive || discoveredRef.current) return;
-        restPreview();
-        later(showPreview, 3600);
-      }, 1200);
-    };
-
-    later(showPreview, 1800);
-
-    return () => {
-      alive = false;
-      previewTimersRef.current.forEach((id) => window.clearTimeout(id));
-      previewTimersRef.current = [];
-      restPreview();
-    };
-  }, [lines]);
-
   const stillOnChar = (target: EventTarget | null) =>
     target instanceof Element && Boolean(target.closest(".hero-char"));
 
   return (
     <Fragment>
-    <h1 ref={titleRef} className="hero-title" aria-label={lines.join(" ")}>
-      {lines.map((line, lineIndex) => (
-        <span key={line} className="hero-line">
+      <h1 ref={titleRef} className="hero-title" aria-label={lines.join(" ")}>
+        {lines.map((line, lineIndex) => (
+          <span key={line} className="hero-line">
           {graphemes(line).map((char, charIndex) => {
             if (char.trim() === "") return char;
             return (
