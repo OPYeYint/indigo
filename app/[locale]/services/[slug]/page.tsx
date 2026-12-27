@@ -41,7 +41,12 @@ export default async function HighlightPage({
 
   return (
     <main>
-      <section className="service-detail-hero" data-tone={item.tone}>
+      <section
+        id="hero"
+        data-header-tone="invert"
+        className="service-detail-hero"
+        data-tone={item.tone}
+      >
         <p>
           <Link href={`/${locale}#highlights`} className="service-detail-back">
             {copy.highlights.back}
@@ -51,7 +56,7 @@ export default async function HighlightPage({
         <h1 className="service-detail-title">{item.post}</h1>
       </section>
 
-      <section className="px-5 py-16 md:px-8 md:py-24">
+      <section className="px-5 py-16 md:px-[7.8vw] md:py-24">
         <div className="max-w-2xl space-y-6 text-lg leading-relaxed">
           {item.detail.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>

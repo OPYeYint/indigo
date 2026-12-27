@@ -13,27 +13,52 @@ import { cn } from "cn";
 
 export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
   const pathname = usePathname();
+  const workRoom = pathname === `/${locale}/work`;
+  const darkRoute =
+    !workRoom &&
+    (pathname === `/${locale}` ||
+      pathname === `/${locale}/about` ||
+      pathname.startsWith(`/${locale}/services/`) ||
+      pathname.startsWith(`/${locale}/work/`));
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const open = menuPath === pathname;
-  const [solid, setSolid] = useState(false);
-  const [onDark, setOnDark] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [onDark, setOnDark] = useState(darkRoute);
+  const [pastHero, setPastHero] = useState(false);
 
   useLayoutEffect(() => {
-    const hero = document.getElementById("hero");
-    setOnDark(hero?.dataset.tone === "invert");
-    if (!hero) {
-      const onScroll = () => setSolid(window.scrollY > 8);
-      onScroll();
-      window.addEventListener("scroll", onScroll, { passive: true });
-      return () => window.removeEventListener("scroll", onScroll);
-    }
+    const update = () => {
+      const hero = document.getElementById("hero");
+      const isDarkHero =
+        hero?.dataset.tone === "invert" ||
+        hero?.dataset.headerTone === "invert" ||
+        darkRoute;
+      setOnDark(isDarkHero);
+      setScrolled(window.scrollY > 8);
+      if (!isDarkHero || !hero) {
+        setPastHero(false);
+        return;
+      }
+      const heroRect = hero.getBoundingClientRect();
+      if (heroRect.height === 0 || window.scrollY <= 8) {
+        setPastHero(false);
+        return;
+      }
+      const strip = hero.querySelector<HTMLElement>(".hero-strip-body");
+      const cutoff = strip
+        ? strip.getBoundingClientRect().top
+        : heroRect.bottom;
+      setPastHero(cutoff <= 73);
+    };
 
-    const onScroll = () =>
-      setSolid(window.scrollY > 8 || hero.getBoundingClientRect().bottom <= 80);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname, darkRoute]);
 
   useEffect(() => {
     if (!open) return;
@@ -49,17 +74,23 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
     { href: `/${locale}/about`, label: copy.nav.about },
     { href: contactHref(locale), label: copy.nav.contact, contact: true },
   ];
-  const workRoom = pathname === `/${locale}/work`;
-  const light = workRoom || (onDark && !solid && !open);
+  const inDarkHero = onDark && !pastHero;
+  const darkBar = workRoom || inDarkHero;
+  const light = darkBar;
 
   return (
     <header
       className={cn(
-        "site-header sticky top-0 z-40 transition-colors duration-300",
+        "site-header sticky top-0 z-40 border-b transition-colors duration-300",
         workRoom
-          ? "border-b border-white/18 bg-[#130d1f]/55 text-white backdrop-blur-xl"
-          : (solid || open) &&
-            "border-b border-border bg-background/92 backdrop-blur-md",
+          ? "border-white/18 bg-[#130d1f]/55 text-white backdrop-blur-xl"
+          : inDarkHero
+            ? scrolled || open
+              ? "border-white/14 bg-[#0e0919]/76 text-white backdrop-blur-xl"
+              : "border-transparent bg-transparent text-white"
+            : scrolled || pastHero || open
+              ? "border-border bg-background/92 text-foreground backdrop-blur-md"
+              : "border-transparent bg-transparent",
       )}
     >
       <div className="flex items-center justify-between gap-4 px-5 py-4 md:px-[7.8vw]">
@@ -137,8 +168,8 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
           id="site-menu"
           className={cn(
             "border-t px-5 py-4 md:hidden",
-            workRoom
-              ? "border-white/15 bg-[#130d1f]/92 text-white backdrop-blur-xl"
+            darkBar
+              ? "border-white/15 bg-[#0e0919]/94 text-white backdrop-blur-xl"
               : "border-border bg-background text-foreground",
           )}
         >
@@ -159,14 +190,14 @@ export function SiteHeader({ locale, copy }: { locale: Locale; copy: Copy }) {
                   aria-current={pathname === link.href ? "page" : undefined}
                   className={cn(
                     "text-2xl tracking-tight",
-                    workRoom && "aria-[current=page]:text-[var(--accent)]",
+                    darkBar && "aria-[current=page]:text-[var(--accent)]",
                   )}
                 >
                   {link.label}
                 </Link>
               ),
             )}
-            <LanguageSwitch locale={locale} pathname={pathname} light={workRoom} />
+            <LanguageSwitch locale={locale} pathname={pathname} light={darkBar} />
             <ContactTrigger
               className="site-header-cta mt-2 inline-flex h-12 w-fit items-center gap-2 rounded-full bg-[var(--accent)] px-6 text-base text-[var(--neutral-ink)]"
               onClick={() => setMenuPath(null)}

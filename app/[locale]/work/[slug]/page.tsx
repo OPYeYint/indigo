@@ -44,37 +44,41 @@ export default async function StudyPage({
   ];
 
   return (
-    <main className="px-5 py-16 md:px-8 md:py-24">
-      <p className="text-sm text-muted-foreground">{copy.caseStudy.sample}</p>
-      <p className="mt-8 text-sm text-muted-foreground">{study.service}</p>
-      <h1 className="slogan mt-4 max-w-4xl">{study.name}</h1>
-      <p className="mt-6 max-w-2xl text-xl">{study.problem}</p>
+    <main>
+      <section id="hero" data-tone="invert" className="page-hero">
+        <p className="page-hero-meta">{copy.caseStudy.sample}</p>
+        <p className="page-hero-kicker mt-7">{study.service}</p>
+        <h1 className="slogan page-hero-title mt-4 max-w-4xl">{study.name}</h1>
+        <p className="page-hero-lead mt-6 max-w-2xl text-xl">{study.problem}</p>
+      </section>
 
-      <div className="mt-12 grid gap-12 md:grid-cols-12">
-        <div className="md:col-span-5">
-          <div className="aspect-[4/5] w-full">
-            <StudyStill cover={study.cover} title={study.name} />
+      <section className="px-5 py-16 md:px-[7.8vw] md:py-24">
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <div className="aspect-[4/5] w-full">
+              <StudyStill cover={study.cover} title={study.name} />
+            </div>
+          </div>
+          <div className="space-y-10 md:col-span-6 md:col-start-7">
+            {parts.map((part) => (
+              <section key={part.label}>
+                <h2 className="text-sm text-muted-foreground">{part.label}</h2>
+                <p className="mt-3 text-lg leading-relaxed">{part.text}</p>
+              </section>
+            ))}
+            <StartLink>{copy.cta.start}</StartLink>
           </div>
         </div>
-        <div className="space-y-10 md:col-span-6 md:col-start-7">
-          {parts.map((part) => (
-            <section key={part.label}>
-              <h2 className="text-sm text-muted-foreground">{part.label}</h2>
-              <p className="mt-3 text-lg leading-relaxed">{part.text}</p>
-            </section>
-          ))}
-          <StartLink>{copy.cta.start}</StartLink>
-        </div>
-      </div>
 
-      <p className="mt-16">
-        <Link
-          href={`/${locale}/work`}
-          className="text-sm underline underline-offset-4 hover:text-foreground"
-        >
-          {copy.caseStudy.back}
-        </Link>
-      </p>
+        <p className="mt-16">
+          <Link
+            href={`/${locale}/work`}
+            className="text-sm underline underline-offset-4 hover:text-foreground"
+          >
+            {copy.caseStudy.back}
+          </Link>
+        </p>
+      </section>
     </main>
   );
 }

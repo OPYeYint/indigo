@@ -27,20 +27,27 @@ export default async function AboutPage({
   const copy = getCopy(locale);
 
   return (
-    <main className="px-5 py-16 md:px-8 md:py-24">
-      <p className="text-sm text-muted-foreground">{copy.about.open}</p>
-      <h1 className="slogan mt-6 max-w-4xl">{copy.about.title}</h1>
-      <p className="mt-8 max-w-2xl text-2xl leading-snug tracking-tight">
-        {copy.about.lead}
-      </p>
-      <div className="mt-10 max-w-2xl space-y-6 text-lg leading-relaxed">
-        {copy.about.body.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </div>
-      <div className="mt-12">
-        <StartLink>{copy.cta.start}</StartLink>
-      </div>
+    <main>
+      <section id="hero" data-tone="invert" className="page-hero">
+        <p className="page-hero-kicker">{copy.about.open}</p>
+        <h1 className="slogan page-hero-title mt-6 max-w-4xl">
+          {copy.about.title}
+        </h1>
+        <p className="page-hero-lead mt-8 max-w-2xl text-2xl leading-snug tracking-tight">
+          {copy.about.lead}
+        </p>
+      </section>
+
+      <section className="px-5 py-16 md:px-[7.8vw] md:py-24">
+        <div className="max-w-2xl space-y-6 text-lg leading-relaxed">
+          {copy.about.body.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+        <div className="mt-12">
+          <StartLink>{copy.cta.start}</StartLink>
+        </div>
+      </section>
     </main>
   );
 }

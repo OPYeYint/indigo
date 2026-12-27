@@ -34,7 +34,7 @@ export const en: Copy = {
       "get chosen",
       "build a brand they remember",
     ],
-    lines: ["Moving", "Forward", "with indigo!"],
+    lines: ["Moving forward", "with indigo"],
     line: "When the logo, the words, the pack, and the posts disagree, the next person stops. Indigo makes them move together.",
     marks: [
       "Logo & Branding",

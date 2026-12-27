@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react";
-import { Archivo_Black } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,13 +16,6 @@ import { getCopy } from "@/lib/copy";
 import { highlightImages } from "@/lib/highlights";
 import { isLocale } from "@/lib/locale";
 
-const display = Archivo_Black({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
-
 export default async function HomePage({
   params,
 }: {
@@ -34,14 +26,12 @@ export default async function HomePage({
   const copy = getCopy(locale);
   const featured = copy.studies.filter((study) => study.featured);
 
-  const lines =
-    locale === "en" ? copy.hero.lines.map((line) => line.toUpperCase()) : copy.hero.lines;
-
   return (
     <main>
       <section
         id="hero"
-        className={`${display.variable} ${specimenFontClass} hero-poster`}
+        data-tone="invert"
+        className={`${specimenFontClass} hero-poster`}
       >
         <div className="hero-panel">
           <p className="hero-kicker hero-note" data-ink="print">
@@ -50,13 +40,14 @@ export default async function HomePage({
             ))}
           </p>
           <div className="hero-lockup">
-            <HeroTitle lines={lines} fonts={specimenFontClass} />
+            <HeroTitle lines={copy.hero.lines} fonts={specimenFontClass} />
+            <p className="hero-sub">{copy.hero.line}</p>
             <div className="hero-actions">
               <StartLink>{copy.cta.start}</StartLink>
               <Button
                 nativeButton={false}
                 render={<Link href={`/${locale}/work`} />}
-                className="press hero-action-main h-12 rounded-full bg-[var(--neutral-ink)] px-6 text-base text-[var(--neutral-canvas)] hover:bg-[var(--neutral-ink)] hover:brightness-110 active:scale-[0.98] focus-visible:ring-[var(--accent)]"
+                className="press hero-action-main h-12 rounded-full px-6 text-base active:scale-[0.98] focus-visible:ring-[var(--accent)]"
               >
                 {copy.cta.seeWork}
                 <ArrowRight aria-hidden="true" />

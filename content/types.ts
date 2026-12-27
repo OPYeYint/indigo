@@ -58,7 +58,7 @@ export type Copy = {
     rail: string;
     slogan: string;
     ticker: string[];
-    lines: [string, string, string];
+    lines: string[];
     line: string;
     marks: string[];
     scan: string[];

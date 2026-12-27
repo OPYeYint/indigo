@@ -1,9 +1,9 @@
 .root {
   --u: min(100vw / 1440, 100dvh / 900);
-  --gallery-ground: #130d1f;
-  --gallery-surface: #1a1228;
+  --gallery-ground: var(--indigo-ground, #0e0919);
+  --gallery-surface: var(--indigo-surface, #171029);
   --gallery-glow: #4100d1;
-  --gallery-ink: #f4f5f8;
+  --gallery-ink: var(--indigo-ink, #f5f3ff);
   --gallery-muted: rgba(244, 245, 248, 0.68);
   --gallery-subtle: rgba(244, 245, 248, 0.48);
   --gallery-line: rgba(255, 255, 255, 0.16);
@@ -12,13 +12,10 @@
   --gallery-glass-strong: rgba(255, 255, 255, 0.14);
   --gallery-glass-line: rgba(255, 255, 255, 0.2);
   --gallery-glass-blur: 20px;
-  --gallery-field:
-    radial-gradient(ellipse 80% 55% at 8% 0%, rgba(65, 0, 209, 0.55) 0%, transparent 58%),
-    radial-gradient(ellipse 70% 50% at 100% 100%, rgba(65, 0, 209, 0.34) 0%, transparent 55%),
-    var(--gallery-ground);
+  --gallery-field: var(--indigo-field);
   --ink: var(--gallery-ink);
   --ink-35: var(--gallery-line);
-  --header: 4.5625rem;
+  --header: var(--site-header-height, 4.5625rem);
 }
 
 .stage {
@@ -601,10 +598,7 @@
 :global(html.work-room-lock body) {
   height: 100%;
   overflow: hidden;
-  background: #130d1f;
-  background-image:
-    radial-gradient(ellipse 80% 55% at 8% 0%, rgba(65, 0, 209, 0.55) 0%, transparent 58%),
-    radial-gradient(ellipse 70% 50% at 100% 100%, rgba(65, 0, 209, 0.34) 0%, transparent 55%);
+  background: var(--indigo-field);
 }
 
 :global(html.work-room-lock footer) {
